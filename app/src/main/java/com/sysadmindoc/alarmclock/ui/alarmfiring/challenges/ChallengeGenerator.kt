@@ -269,6 +269,48 @@ private val TYPING_PHRASES = listOf(
     "Turn off the alarm and turn on your life"
 )
 
+// BlackCube4: German phrases for a German app language. Wordle and handwriting stay English,
+// their checks are built around English word lists.
+private val TYPING_PHRASES_DE = listOf(
+    "Der frühe Vogel fängt den Wurm",
+    "Aufstehen, es ist Zeit wach zu werden",
+    "Guten Morgen, heute wird ein guter Tag",
+    "Steh auf und leg los",
+    "Du hast Dinge zu tun und Träume zu jagen",
+    "Jeder Morgen ist ein neuer Anfang",
+    "Die Sonne ist auf und du solltest es auch sein",
+    "Leg dich nicht wieder hin",
+    "Nutze den Tag, bevor er dich nutzt",
+    "Erfolg entsteht Morgen für Morgen",
+    "Aufstehen, anziehen, losgehen",
+    "Heute ist dein Tag",
+    "Motivation bringt dich in Gang",
+    "Du bist stärker als die Schlummertaste",
+    "Mach den Wecker aus und den Tag an"
+)
+
+private val TYPING_SPEED_PHRASES_DE = listOf(
+    "Steh auf und starte in den Tag",
+    "Raus aus dem Bett und zwar jetzt",
+    "Guten Morgen Zeit sich zu bewegen",
+    "Aufstehen hinstellen und los",
+    "Heute ist ein guter Tag zum Anfangen",
+    "Augen auf Kopf an Füße auf den Boden",
+    "Der Morgen ist da Zeit aufzustehen",
+    "Stell deine Füße jetzt auf den Boden",
+    "Ein neuer Tag ist da nutze ihn",
+    "Der Wecker ist aus jetzt bewegen"
+)
+
+private val RSVP_SENTENCES_DE = listOf(
+    listOf("Steh", "auf", "öffne", "die", "Vorhänge", "und", "trink", "Wasser"),
+    listOf("Der", "Tag", "beginnt", "wenn", "die", "Füße", "den", "Boden", "berühren"),
+    listOf("Atme", "tief", "streck", "dich", "einmal", "dann", "beginnt", "der", "Tag"),
+    listOf("Leichte", "Bewegung", "schlägt", "noch", "eine", "Minute", "unter", "der", "Decke")
+)
+
+private fun isGerman(): Boolean = java.util.Locale.getDefault().language == "de"
+
 private val TYPING_SPEED_PHRASES = listOf(
     "Wake up and start the day",
     "Rise and shine right now",
@@ -422,7 +464,7 @@ object ChallengeGenerator {
         ChallengeType.ROCK_PAPER_SCISSORS -> Challenge.RockPaperScissorsChallenge()
         ChallengeType.EMOJI_MEMORY -> generateEmojiMemory()
         ChallengeType.TYPING_SPEED -> Challenge.TypingSpeedChallenge(
-            phrase = TYPING_SPEED_PHRASES.random()
+            phrase = (if (isGerman()) TYPING_SPEED_PHRASES_DE else TYPING_SPEED_PHRASES).random()
         )
         ChallengeType.WORDLE -> Challenge.WordleChallenge(
             target = WORDLE_WORDS.random()
@@ -444,7 +486,7 @@ object ChallengeGenerator {
      */
     internal fun phrasePool(customPhrases: String, customPhrasesOnly: Boolean): List<String> {
         val custom = customPhrases.split("\n").filter { it.isNotBlank() }
-        return if (customPhrasesOnly && custom.isNotEmpty()) custom else TYPING_PHRASES + custom
+        return if (customPhrasesOnly && custom.isNotEmpty()) custom else (if (isGerman()) TYPING_PHRASES_DE else TYPING_PHRASES) + custom
     }
 
     private fun generateMathEasy(): Challenge.MathChallenge {
@@ -602,9 +644,10 @@ object ChallengeGenerator {
     }
 
     private fun generateRsvpReading(): Challenge.RsvpReadingChallenge {
-        val words = RSVP_SENTENCES.random()
+        val sentences = if (isGerman()) RSVP_SENTENCES_DE else RSVP_SENTENCES
+        val words = sentences.random()
         val answer = words.filter { it.length >= 5 }.random()
-        val distractors = RSVP_SENTENCES.flatten()
+        val distractors = sentences.flatten()
             .filter { it != answer && it.length >= 5 }
             .distinct()
             .shuffled()
