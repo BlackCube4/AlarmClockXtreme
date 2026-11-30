@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
 import android.content.Context
@@ -145,5 +146,24 @@ class AlarmAudioRoutingTest {
                 outputDeviceTypes = listOf(AudioDeviceInfo.TYPE_BLE_HEADSET)
             )
         )
+    }
+
+    // BlackCube4: "headphones only" must not use the alarm usage, which Android also plays on the speaker.
+    @Test
+    fun headphonesOnlyPlaysAsMedia() {
+        assertEquals(AudioAttributes.USAGE_ALARM, AlarmAudioRouting.alarmSonificationAttributes().usage)
+        assertEquals(AudioAttributes.USAGE_MEDIA, AlarmAudioRouting.alarmSonificationAttributes(headphonesOnly = true).usage)
+        assertEquals(AudioAttributes.USAGE_MEDIA, AlarmAudioRouting.alarmMusicAttributes(headphonesOnly = true).usage)
+        assertEquals(C.USAGE_MEDIA, AlarmAudioRouting.media3AlarmMusicAttributes(headphonesOnly = true).usage)
+        assertEquals(C.USAGE_ALARM, AlarmAudioRouting.media3AlarmSonificationAttributes().usage)
+    }
+
+    @Test
+    fun privateListeningTypesAreHeadphonesOnly() {
+        assertTrue(AlarmAudioRouting.isPrivateListeningType(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP))
+        assertTrue(AlarmAudioRouting.isPrivateListeningType(AudioDeviceInfo.TYPE_WIRED_HEADPHONES))
+        assertTrue(AlarmAudioRouting.isPrivateListeningType(AudioDeviceInfo.TYPE_WIRED_HEADSET))
+        assertFalse(AlarmAudioRouting.isPrivateListeningType(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
+        assertFalse(AlarmAudioRouting.isPrivateListeningType(AudioDeviceInfo.TYPE_BLUETOOTH_SCO))
     }
 }

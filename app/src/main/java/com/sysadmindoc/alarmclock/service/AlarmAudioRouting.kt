@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
 import android.media.AudioAttributes
@@ -15,25 +16,42 @@ import androidx.media3.common.AudioAttributes as Media3AudioAttributes
  * wired/BT headset can't silently swallow the alarm — see [shouldForceBuiltInSpeaker].
  */
 object AlarmAudioRouting {
-    fun alarmMusicAttributes(): AudioAttributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
+    // BlackCube4: headphonesOnly plays as media. Android sends alarm audio to the speaker as
+    // well when headphones are connected; media goes to the headphones only.
+    fun alarmMusicAttributes(headphonesOnly: Boolean = false): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(if (headphonesOnly) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    fun alarmSonificationAttributes(): AudioAttributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
+    fun alarmSonificationAttributes(headphonesOnly: Boolean = false): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(if (headphonesOnly) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    fun media3AlarmMusicAttributes(): Media3AudioAttributes = Media3AudioAttributes.Builder()
-        .setUsage(C.USAGE_ALARM)
+    fun media3AlarmMusicAttributes(headphonesOnly: Boolean = false): Media3AudioAttributes = Media3AudioAttributes.Builder()
+        .setUsage(if (headphonesOnly) C.USAGE_MEDIA else C.USAGE_ALARM)
         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
         .build()
 
-    fun media3AlarmSonificationAttributes(): Media3AudioAttributes = Media3AudioAttributes.Builder()
-        .setUsage(C.USAGE_ALARM)
+    fun media3AlarmSonificationAttributes(headphonesOnly: Boolean = false): Media3AudioAttributes = Media3AudioAttributes.Builder()
+        .setUsage(if (headphonesOnly) C.USAGE_MEDIA else C.USAGE_ALARM)
         .setContentType(C.AUDIO_CONTENT_TYPE_SONIFICATION)
         .build()
+
+    /** BlackCube4: outputs that only the wearer hears. */
+    fun isPrivateListeningType(type: Int): Boolean = when (type) {
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_HEARING_AID -> true
+        else -> false
+    }
+
+    fun headphoneOutput(audioManager: AudioManager): AudioDeviceInfo? =
+        audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .firstOrNull { isPrivateListeningType(it.type) }
 
     fun isSystemManagedHearingAidLikeType(type: Int): Boolean = when (type) {
         AudioDeviceInfo.TYPE_HEARING_AID,

@@ -28,6 +28,13 @@
     <string name="bc4_priority_must_summary">Only stops once you have left the bed. No snooze, full volume on the phone speaker, the volume cannot be changed, headphone keys do nothing. Back in bed within 30 minutes, or the alarm timed out while you were still lying there: it rings again. Home Assistant adds announcements.</string>
     <string name="bc4_priority_must_no_ha">Set up Home Assistant in Settings so a must alarm also checks that you left the bed.</string>
 
+    <!-- Headphones only -->
+    <string name="bc4_headphones_title">Headphones only</string>
+    <string name="bc4_headphones_description">For trains and other quiet places: the alarm plays only in your headphones, never on the phone speaker.</string>
+    <string name="bc4_headphones_toggle">Ring only on headphones, next alarm only</string>
+    <string name="bc4_headphones_behaviour">Plays at your headphone volume (at least 40 %). No headphones connected, or they disconnect while ringing: the phone only vibrates. Vibration is turned on for this alarm. Turns itself off once this alarm is dismissed or rang out, snoozes keep it.</string>
+    <string name="bc4_headphones_must_note">This overrides the must priority\'s phone speaker and the backup sound for this alarm.</string>
+
     <!-- Settings -->
     <string name="bc4_ha_title">Home Assistant bed sensor</string>
     <string name="bc4_ha_description">Lets the "Leave the bed" step read your bed sensor. The token stays on this phone and is not part of backups.</string>

@@ -603,6 +603,11 @@ fun AlarmEditScreen(
                 state = state,
                 onSelect = viewModel::applyWakePriority
             )
+            headphonesOnlySection(
+                editorPage = editorPage,
+                state = state,
+                onToggle = viewModel::setHeadphonesOnly
+            )
             when (editorPage) {
                 AlarmEditorPage.OVERVIEW -> alarmEditOverviewSections(
                     editorPage = editorPage,

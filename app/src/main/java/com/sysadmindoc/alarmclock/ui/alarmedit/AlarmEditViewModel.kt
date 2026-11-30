@@ -33,6 +33,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
+import com.sysadmindoc.alarmclock.data.extras.AlarmExtrasStore
 import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
 
 data class AlarmEditUiState(
@@ -139,6 +140,8 @@ data class AlarmEditUiState(
     val snoozeEnabled: Boolean = true,
     // BlackCube4: "", "nice", "should" or "must"; stored in HomeAssistantStore, not the alarm table.
     val wakePriority: String = "",
+    // BlackCube4: ring only on headphones; stored in AlarmExtrasStore.
+    val headphonesOnly: Boolean = false,
     val forecastDates: List<ForecastEntry> = emptyList(),
     val hasUnsavedChanges: Boolean = false
 )
@@ -285,6 +288,7 @@ class AlarmEditViewModel @Inject constructor(
                         challengeRepeatCount = alarm.challengeRepeatCount,
                         snoozeEnabled = alarm.snoozeEnabled,
                         wakePriority = HomeAssistantStore.priority(context, alarmId)?.wireName ?: "",
+                        headphonesOnly = AlarmExtrasStore.headphonesOnly(context, alarmId)
                     )
                     loadedDraft = _uiState.value
                 } else {
@@ -675,6 +679,15 @@ class AlarmEditViewModel @Inject constructor(
         _uiState.value = _uiState.value.withWakePriority(priority, bedExitAvailable)
     }
 
+    // BlackCube4: without headphones a "headphones only" alarm can only vibrate, so turning it on
+    // also turns vibration on.
+    fun setHeadphonesOnly(enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            headphonesOnly = enabled,
+            vibrationEnabled = if (enabled) true else _uiState.value.vibrationEnabled
+        )
+    }
+
     fun save(onComplete: () -> Unit) {
         // Re-entrancy guard: a fast double-tap on the Save button would otherwise
         // create two alarm rows. The state flag still updates, but races against
@@ -804,6 +817,7 @@ class AlarmEditViewModel @Inject constructor(
                     savedAlarm.id,
                     WakePriority.fromWireName(s.wakePriority)
                 )
+                AlarmExtrasStore.setHeadphonesOnly(context, savedAlarm.id, s.headphonesOnly)
                 if (savedAlarm.isEnabled) {
                     scheduler.schedule(savedAlarm)
                 } else {

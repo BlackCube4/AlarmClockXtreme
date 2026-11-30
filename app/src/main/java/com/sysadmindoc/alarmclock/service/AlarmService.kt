@@ -1,6 +1,7 @@
 // Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
+import com.sysadmindoc.alarmclock.data.extras.AlarmExtrasStore
 import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
 import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
 import android.annotation.SuppressLint
@@ -87,6 +88,8 @@ class AlarmService : Service() {
 
     companion object {
         const val ACTION_START_ALARM = "com.sysadmindoc.alarmclock.START_ALARM"
+        // BlackCube4: lowest media volume a "headphones only" ring uses, as a share of the maximum.
+        const val HEADPHONES_MIN_MEDIA_VOLUME_FRACTION = 0.4
         const val ACTION_SNOOZE = "com.sysadmindoc.alarmclock.SNOOZE"
         const val ACTION_DISMISS = "com.sysadmindoc.alarmclock.DISMISS"
         const val ACTION_SET_CHALLENGE_DUCKING =
@@ -291,6 +294,14 @@ class AlarmService : Service() {
     // BlackCube4: a must alarm always plays on the phone speaker, so headphones cannot swallow it.
     @Volatile
     private var forceBuiltInSpeakerForPriority: Boolean = false
+    // BlackCube4: "headphones only" plays as media to the headphones. Without headphones, or once
+    // they disconnect mid-ring, the audio stays muted and only vibration is left.
+    @Volatile
+    private var headphonesOnlyRing: Boolean = false
+    @Volatile
+    private var headphonesLost: Boolean = false
+    private var headphonesOriginalMusicVolume: Int? = null
+    private var headphonesNoisyReceiver: android.content.BroadcastReceiver? = null
     private var currentAlarmId: Long = -1
     // Written on the main thread, read by the ringing checks on IO.
     @Volatile
@@ -585,6 +596,8 @@ class AlarmService : Service() {
         val settings = preferencesManager.getCurrentSettings()
         forceBuiltInSpeakerForPriority =
             HomeAssistantStore.priority(this, alarmId) == WakePriority.MUST
+        headphonesOnlyRing = AlarmExtrasStore.headphonesOnly(this, alarmId)
+        headphonesLost = false
         OnCallDndOverride.begin(this, settings.onCallModeEnabled)
 
         // v1.5.4: startForeground() was already called synchronously in
@@ -766,7 +779,8 @@ class AlarmService : Service() {
         }
 
         // v1.2.0: Backup sound escalation
-        if (alarm.backupSoundEnabled && !AlarmHapticController.usesMutedAlarmAudio(alarm)) {
+        // BlackCube4: never for "headphones only", it would ring the system tone on the speaker.
+        if (alarm.backupSoundEnabled && !headphonesOnlyRing && !AlarmHapticController.usesMutedAlarmAudio(alarm)) {
             backupSoundJob = serviceScope.launch {
                 delay(alarm.backupSoundDelaySec * 1000L)
                 // Escalate: set volume to max and switch to system alarm tone.
@@ -1097,6 +1111,17 @@ class AlarmService : Service() {
             return
         }
 
+        if (headphonesOnlyRing && !beginHeadphonesOnlyRing()) {
+            recordIncidentAsync(
+                type = AlarmIncidentEvent.TYPE_AUDIO,
+                status = AlarmIncidentEvent.STATUS_SKIPPED,
+                reasonCode = "HEADPHONES_ONLY_NOT_CONNECTED",
+                source = "AlarmService"
+            )
+            updateAlarmMediaSessionState(PlaybackState.STATE_PLAYING)
+            return
+        }
+
         // v1.11.2 (roadmap N2): Watch for in-progress / incoming calls so the
         // alarm audio can step out of the way without tearing down the rest
         // of the alarm. No-op on silent / haptic-only paths (we returned
@@ -1246,10 +1271,10 @@ class AlarmService : Service() {
             val playbackStarted = AtomicBoolean(false)
             val playback = createMedia3Playback(
                 mediaItem = MediaItem.fromUri(radioUrl),
-                audioAttributes = AlarmAudioRouting.media3AlarmMusicAttributes(),
+                audioAttributes = AlarmAudioRouting.media3AlarmMusicAttributes(headphonesOnlyRing),
                 repeatMode = Player.REPEAT_MODE_OFF,
                 initialVolume = alarmPlaybackGain(
-                    callMuted = callMutedAudio,
+                    callMuted = callMutedAudio || headphonesLost,
                     challengeDuckingActive = challengeAudioDuckingActive,
                     challengeDuckPercent = challengeAudioDuckPercent,
                     rampGain = 1f
@@ -1312,7 +1337,7 @@ class AlarmService : Service() {
             val initialVolume = when {
                 fadeInMs > 0 -> 0f
                 else -> alarmPlaybackGain(
-                    callMuted = callMutedAudio,
+                    callMuted = callMutedAudio || headphonesLost,
                     challengeDuckingActive = challengeAudioDuckingActive,
                     challengeDuckPercent = challengeAudioDuckPercent,
                     rampGain = 1f
@@ -1323,7 +1348,7 @@ class AlarmService : Service() {
             val playbackStarted = AtomicBoolean(false)
             val playback = createMedia3Playback(
                 mediaItem = MediaItem.fromUri(uri),
-                audioAttributes = AlarmAudioRouting.media3AlarmSonificationAttributes(),
+                audioAttributes = AlarmAudioRouting.media3AlarmSonificationAttributes(headphonesOnlyRing),
                 repeatMode = if (alarm.dismissAtRingtoneEnd) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE,
                 initialVolume = initialVolume,
                 onReady = {
@@ -1556,7 +1581,7 @@ class AlarmService : Service() {
 
     private fun escalateMedia3PlaybackFailure(alarm: Alarm) {
         cancelPlaybackWatchdog()
-        forceBuiltInSpeakerForFallback = true
+        forceBuiltInSpeakerForFallback = !headphonesOnlyRing
         val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
         if (audioManager != null) {
             runCatching {
@@ -1656,6 +1681,10 @@ class AlarmService : Service() {
      * system-managed hearing-aid / BLE devices.
      */
     private fun forcedSpeakerDevice(): android.media.AudioDeviceInfo? {
+        if (headphonesOnlyRing) {
+            val manager = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return null
+            return AlarmAudioRouting.headphoneOutput(manager)
+        }
         val usePhoneSpeakers = forceBuiltInSpeakerForFallback ||
             forceBuiltInSpeakerForPriority ||
             preferencesManager.getCachedSettings().usePhoneSpeakers
@@ -1699,7 +1728,7 @@ class AlarmService : Service() {
                     forcedSpeakerDevice()?.let { runCatching { player.setPreferredDevice(it) } }
                 }
                 player.apply {
-                    setAudioAttributes(AlarmAudioRouting.alarmMusicAttributes())
+                    setAudioAttributes(AlarmAudioRouting.alarmMusicAttributes(headphonesOnlyRing))
                     setDataSource(radioUrl)
                     isLooping = false  // Streams don't loop
                     setOnPreparedListener { mp ->
@@ -1790,7 +1819,7 @@ class AlarmService : Service() {
                 forcedSpeakerDevice()?.let { runCatching { player.setPreferredDevice(it) } }
             }
             player.apply {
-                setAudioAttributes(AlarmAudioRouting.alarmSonificationAttributes())
+                setAudioAttributes(AlarmAudioRouting.alarmSonificationAttributes(headphonesOnlyRing))
                 setDataSource(applicationContext, uri)
                 // v1.4.0: "Dismiss at ringtone end" — honour a song/ringtone's
                 // natural length by disabling the loop and auto-dismissing
@@ -1823,7 +1852,7 @@ class AlarmService : Service() {
                 // alarm fire-time keeps audio at 0 until the call ends.
                 playbackRampGain = if (fadeInMs > 0) 0f else 1f
                 val initialGain = alarmPlaybackGain(
-                    callMuted = callMutedAudio,
+                    callMuted = callMutedAudio || headphonesLost,
                     challengeDuckingActive = challengeAudioDuckingActive,
                     challengeDuckPercent = challengeAudioDuckPercent,
                     rampGain = playbackRampGain
@@ -1875,14 +1904,14 @@ class AlarmService : Service() {
                         forcedSpeakerDevice()?.let { runCatching { player.setPreferredDevice(it) } }
                     }
                     player.apply {
-                        setAudioAttributes(AlarmAudioRouting.alarmSonificationAttributes())
+                        setAudioAttributes(AlarmAudioRouting.alarmSonificationAttributes(headphonesOnlyRing))
                         setDataSource(applicationContext, fallbackUri)
                         isLooping = true
                         prepare()
                         // v1.11.2: honour an active call right out of the gate.
                         playbackRampGain = 1f
                         val gain = alarmPlaybackGain(
-                            callMuted = callMutedAudio,
+                            callMuted = callMutedAudio || headphonesLost,
                             challengeDuckingActive = challengeAudioDuckingActive,
                             challengeDuckPercent = challengeAudioDuckPercent,
                             rampGain = playbackRampGain
@@ -2695,6 +2724,7 @@ class AlarmService : Service() {
         callMutedAudio = false
         forceBuiltInSpeakerForFallback = false
         forceBuiltInSpeakerForPriority = false
+        endHeadphonesOnlyRing()
         challengeAudioDuckingActive = false
         challengeAudioDuckPercent = 35
         playbackRampGain = 1f
@@ -2787,9 +2817,66 @@ class AlarmService : Service() {
         }
     }
 
+    /**
+     * BlackCube4: starts a "headphones only" ring. Returns false when no headphones are
+     * connected, so the caller skips audio and only vibration rings. Raises a very low
+     * media volume to a hearable level for this ring and restores it afterwards.
+     */
+    private fun beginHeadphonesOnlyRing(): Boolean {
+        val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
+        if (audioManager == null || AlarmAudioRouting.headphoneOutput(audioManager) == null) {
+            headphonesLost = true
+            return false
+        }
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val floor = kotlin.math.ceil(max * HEADPHONES_MIN_MEDIA_VOLUME_FRACTION).toInt()
+        val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (current < floor) {
+            if (headphonesOriginalMusicVolume == null) headphonesOriginalMusicVolume = current
+            runCatching { audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, floor, 0) }
+        }
+        if (headphonesNoisyReceiver == null) {
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: android.content.Intent?) {
+                    if (intent?.action != AudioManager.ACTION_AUDIO_BECOMING_NOISY) return
+                    headphonesLost = true
+                    applyPlaybackGain()
+                    recordIncidentAsync(
+                        type = AlarmIncidentEvent.TYPE_AUDIO,
+                        status = AlarmIncidentEvent.STATUS_SKIPPED,
+                        reasonCode = "HEADPHONES_ONLY_DISCONNECTED",
+                        source = "AlarmService"
+                    )
+                }
+            }
+            androidx.core.content.ContextCompat.registerReceiver(
+                this,
+                receiver,
+                android.content.IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            headphonesNoisyReceiver = receiver
+        }
+        return true
+    }
+
+    private fun endHeadphonesOnlyRing() {
+        headphonesNoisyReceiver?.let { runCatching { unregisterReceiver(it) } }
+        headphonesNoisyReceiver = null
+        headphonesOriginalMusicVolume?.let { original ->
+            (getSystemService(AUDIO_SERVICE) as? AudioManager)?.let { manager ->
+                runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, original, 0) }
+            }
+        }
+        headphonesOriginalMusicVolume = null
+        // headphonesOnlyRing stays: playback restarts within one ring (radio fallback) must keep it.
+        // startAlarm sets it fresh for every ring.
+        headphonesLost = false
+    }
+
     private fun applyPlaybackGain() {
         val gain = alarmPlaybackGain(
-            callMuted = callMutedAudio,
+            callMuted = callMutedAudio || headphonesLost,
             challengeDuckingActive = challengeAudioDuckingActive,
             challengeDuckPercent = challengeAudioDuckPercent,
             rampGain = playbackRampGain
