@@ -22,7 +22,7 @@
 <string name="nav_timer">Timer</string>
 <string name="nav_world">Welt</string>
 <string name="nav_news">News</string>
-<string name="nav_settings">Einstellungen</string>
+<string name="nav_settings">Optionen</string>
 <string name="edit_alarm">Wecker bearbeiten</string>
 <string name="new_alarm">Neuer Wecker</string>
 <string name="save">Speichern</string>
@@ -159,7 +159,7 @@
 <string name="firing_tap_snooze">Tippen zum Schlummern</string>
 <string name="firing_leave_place_to_dismiss">Gespeicherten Ort verlassen zum Ausschalten</string>
 <string name="firing_finish_challenge">Weckaufgabe erledigen</string>
-<string name="firing_hide_snooze_choices">Schlummer-Einstellungen ausblenden</string>
+<string name="firing_hide_snooze_choices">Schlummer-Optionen ausblenden</string>
 <string name="firing_choose_snooze">Vorgabe oder genaue Minuten wählen</string>
 <string name="firing_choose_snooze_until">Schlummern bis zu einer Uhrzeit</string>
 <string name="firing_snooze_until_title">Schlummern bis…</string>
@@ -721,7 +721,7 @@
 <string name="alarm_edit_spotify_short">Spotify</string>
 <string name="settings_pane_readiness">Bereitschaft</string>
 <string name="settings_pane_readiness_description">Pause, Urlaub, Bereitschaftsdienst, Akku und Wecker-Diagnose.</string>
-<string name="settings_pane_defaults">Standards</string>
+<string name="settings_pane_defaults">Allgemein</string>
 <string name="settings_pane_defaults_description">Verhalten neuer Wecker, Inhalte der Übersicht und Navigations-Tabs.</string>
 <string name="settings_pane_integrations">Integrationen</string>
 <string name="settings_pane_integrations_description">Webhook, Feiertage, Hue, Health Connect und Verbindungsstatus.</string>
@@ -1119,7 +1119,7 @@
 <string name="settings_decrypt_import">Entschlüsselt importieren</string>
 <string name="settings_inspecting_backup">Sicherung wird geprüft</string>
 <string name="settings_backup_in_progress">Sicherungsvorgang läuft</string>
-<string name="settings_restore_choices_description">Die Einstellungen zur Wiederherstellung erscheinen, nachdem die Datei geprüft ist.</string>
+<string name="settings_restore_choices_description">Die Optionen zur Wiederherstellung erscheinen, nachdem die Datei geprüft ist.</string>
 <string name="settings_backup_locked_description">Die Sicherungstasten bleiben gesperrt, bis das Ergebnis erscheint.</string>
 <string name="settings_backup_attention">Sicherung braucht Aufmerksamkeit</string>
 <string name="settings_backup_complete">Sicherung abgeschlossen</string>

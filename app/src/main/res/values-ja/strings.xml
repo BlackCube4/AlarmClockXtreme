@@ -730,7 +730,7 @@
     <string name="alarm_edit_spotify_short">Spotify</string>
     <string name="settings_pane_readiness">利用準備</string>
     <string name="settings_pane_readiness_description">一時停止・休暇・オンコール・バッテリー・アラーム診断。</string>
-    <string name="settings_pane_defaults">デフォルト設定</string>
+    <string name="settings_pane_defaults">一般</string>
     <string name="settings_pane_defaults_description">新しいアラームの動作、ダッシュボードの内容、およびナビゲーションタブ。</string>
     <string name="settings_pane_integrations">連携</string>
     <string name="settings_pane_integrations_description">Webhook、祝日、Hue、Health Connect、および接続ステータス。</string>

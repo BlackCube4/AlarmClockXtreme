@@ -772,7 +772,7 @@
     <!-- Settings shell, defaults, dashboard, and utilities -->
     <string name="settings_pane_readiness">Readiness</string>
     <string name="settings_pane_readiness_description">Pause, vacation, on-call, battery and alarm diagnostics.</string>
-    <string name="settings_pane_defaults">Defaults</string>
+    <string name="settings_pane_defaults">General</string>
     <string name="settings_pane_defaults_description">New-alarm behavior, dashboard content, and navigation tabs.</string>
     <string name="settings_pane_integrations">Integrations</string>
     <string name="settings_pane_integrations_description">Webhook, holidays, Hue, Health Connect, and connection status.</string>

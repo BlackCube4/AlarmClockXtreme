@@ -1108,13 +1108,8 @@ private fun SettingsCategoryHome(
     categories: List<SettingsPaneCategory>,
     onSelect: (String) -> Unit
 ) {
+    // BlackCube4: no "Preferences" heading above the only list on this page.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.settings_preferences),
-            color = TextSecondary,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
         AppSurfaceCard(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = 12.dp,
