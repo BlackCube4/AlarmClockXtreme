@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by BlackCube4, 2026 -->
 <appwidget-provider
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_loading"
@@ -13,5 +14,5 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen|keyguard"
-    android:previewImage="@drawable/ic_alarm"
+    android:previewImage="@drawable/bc4_widget_preview_next_alarm"
     android:description="@string/widget_description" />
