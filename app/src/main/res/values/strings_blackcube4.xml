@@ -75,6 +75,8 @@
     <string name="bc4_widget_bed_now">Time to sleep</string>
     <string name="bc4_widget_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="bc4_widget_duration_minutes">%1$d min</string>
+    <string name="bc4_widget_clock_only_label">Clock</string>
+    <string name="bc4_widget_clock_only_description">Just the time, as large as the widget allows. Tap to open the app.</string>
     <!-- Temperature, then the weather description, e.g. "4° Overcast" -->
     <string name="bc4_widget_weather">%1$s %2$s</string>
 </resources>

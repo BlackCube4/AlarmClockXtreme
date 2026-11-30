@@ -77,6 +77,18 @@ class ClockCompactWidgetReceiver : AppWidgetProvider() {
     override fun onDisabled(context: Context) = ClockWidgets.requestUpdate(context, goAsync())
 }
 
+/**
+ * Only the time, sized to the widget. TextClock ticks by itself, so the views are set once;
+ * the system redraws them on resize and the tap opens the app.
+ */
+class ClockOnlyWidgetReceiver : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val views = RemoteViews(context.packageName, R.layout.bc4_widget_clock_only)
+        views.setOnClickPendingIntent(R.id.bc4_clock_only_root, ClockWidgets.openAppIntent(context))
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+}
+
 /** What both clock widgets show besides time and date. */
 internal data class ClockWidgetData(
     val temperature: String?,
@@ -261,6 +273,8 @@ internal object ClockWidgets {
         views.setTextViewCompoundDrawablesRelative(id, icon, 0, 0, 0)
         views.setContentDescription(id, description)
     }
+
+    fun openAppIntent(context: Context): PendingIntent = openApp(context)
 
     private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
         context,

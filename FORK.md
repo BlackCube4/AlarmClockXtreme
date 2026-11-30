@@ -14,7 +14,7 @@ A fork of [AlarmClockXtreme](https://github.com/SysAdminDoc/AlarmClockXtreme) wi
 | **Home Assistant settings**: URL (https only), long-lived token, bed sensor entity, seconds, connection test | Settings > Integrations |
 | Webhooks carry the alarm's priority (`"priority": "must"`) | Settings > Integrations > Webhooks |
 | **German translation** of the whole app (`values-de`), selectable in Settings > App language or Android's per-app language | Settings |
-| **Clock widgets**: "Clock and weather" (4x2) and "Clock in one row" (4x1), transparent, with time, date, weather, next alarm with time left, and time left until bedtime. Tap opens the app. All widgets have real preview images | Home screen widgets |
+| **Clock widgets**: "Clock" (just the time, sized to the widget), "Clock and weather" (4x2) and "Clock in one row" (4x1), transparent, with time, date, weather, next alarm with time left, and time left until bedtime. Tap opens the app. All widgets have real preview images | Home screen widgets |
 | **Headphones only** per alarm, for trains: plays only in the headphones (at least 40 % media volume). No headphones, or they disconnect while ringing: vibration only. Lasts for one alarm: turns itself off after dismiss or ring-out (snoozes and "Test now" keep it). Overrides the must speaker and the backup sound | Alarm editor, sound page |
 
 The matching Home Assistant package (escalation while you stay in bed, wind-down reminder) lives outside this repo.
