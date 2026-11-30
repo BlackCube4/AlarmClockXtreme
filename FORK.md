@@ -4,6 +4,9 @@
 
 A fork of [AlarmClockXtreme](https://github.com/SysAdminDoc/AlarmClockXtreme) with a Home Assistant bed sensor and wake priorities.
 
+> **Made with AI.** The changes in this fork were written by Claude (Anthropic) on my instructions,
+> then tested by me on my own phone. Upstream is not affected by them.
+
 ## What is new
 
 | Feature | Where |
