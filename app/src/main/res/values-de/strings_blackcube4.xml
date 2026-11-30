@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 BlackCube4 -->
+<resources>
+    <!-- Leave-the-bed challenge -->
+    <string name="bc4_challenge_bed_exit">Bett verlassen</string>
+    <string name="bc4_challenge_bed_exit_description">Erledigt, sobald Home Assistant das Bett für die eingestellte Zeit als leer meldet. Wird zur Rechenaufgabe, wenn Home Assistant nicht erreichbar ist.</string>
+    <string name="bc4_firing_bed_exit_title">Raus aus dem Bett</string>
+    <string name="bc4_firing_bed_exit_support">Steh auf und bleib auf. Dein Bettsensor entscheidet, wann dieser Schritt erledigt ist.</string>
+    <string name="bc4_firing_bed_exit_status">Warte, bis das Bett leer ist</string>
+    <string name="bc4_bed_exit_checking">Bettsensor wird geprüft…</string>
+    <string name="bc4_bed_exit_in_bed">Du liegst noch im Bett.</string>
+    <string name="bc4_bed_exit_out_of_bed">Aus dem Bett: %1$d von %2$d s</string>
+    <string name="bc4_bed_exit_sensor_unknown">Der Bettsensor ist offline. Neuer Versuch…</string>
+    <string name="bc4_bed_exit_unreachable">Home Assistant ist nicht erreichbar. Neuer Versuch…</string>
+    <string name="bc4_bed_exit_fallback_not_configured">Home Assistant ist in den Einstellungen nicht eingerichtet, daher wurde dieser Schritt zur Rechenaufgabe.</string>
+    <string name="bc4_bed_exit_fallback_unreachable">Der Bettsensor ließ sich nicht lesen, daher wurde dieser Schritt zur Rechenaufgabe.</string>
+    <string name="bc4_bed_exit_fallback_misconfigured">Home Assistant hat den Token abgelehnt oder kennt den Bettsensor nicht, daher wurde dieser Schritt zur Rechenaufgabe.</string>
+
+    <!-- Wake priority in the alarm editor -->
+    <string name="bc4_priority_title">Weckstufe</string>
+    <string name="bc4_priority_description">Stellt Lautstärke, Schlummern und Ausschaltschritte auf einmal ein und sagt Home Assistant, wie hartnäckig du geweckt werden sollst. Danach kannst du jede Einstellung noch einzeln ändern.</string>
+    <string name="bc4_priority_nice">Wäre nett</string>
+    <string name="bc4_priority_should">Sollte</string>
+    <string name="bc4_priority_must">Muss</string>
+    <string name="bc4_priority_nice_summary">Ein normaler Wecker. Home Assistant macht Licht und Rollos auf, wenn du im Bett liegst. Die Lautstärketasten funktionieren wie gewohnt.</string>
+    <string name="bc4_priority_should_summary">Dazu ein Ausschaltschritt: der gespeicherte Barcode, sonst eine Rechenaufgabe. 2 Mal schlummern. Leiser geht nur bis zur halben Lautstärke.</string>
+    <string name="bc4_priority_must_summary">Geht erst aus, wenn du das Bett verlassen hast. Kein Schlummern, volle Lautstärke über den Handylautsprecher, die Lautstärke lässt sich nicht ändern, Kopfhörertasten tun nichts. Liegst du innerhalb von 30 Minuten wieder im Bett oder ist der Wecker verstummt, während du noch lagst: Er klingelt erneut. Home Assistant macht zusätzlich Ansagen.</string>
+    <string name="bc4_priority_must_no_ha">Richte Home Assistant in den Einstellungen ein, damit ein Muss-Wecker auch prüft, dass du das Bett verlassen hast.</string>
+
+    <!-- Headphones only -->
+    <string name="bc4_headphones_title">Nur Kopfhörer</string>
+    <string name="bc4_headphones_description">Für Zug und andere ruhige Orte: Der Wecker spielt nur in deinen Kopfhörern, nie über den Handylautsprecher.</string>
+    <string name="bc4_headphones_toggle">Nur über Kopfhörer klingeln, nur beim nächsten Wecken</string>
+    <string name="bc4_headphones_behaviour">Spielt mit deiner Kopfhörerlautstärke (mindestens 40 %). Keine Kopfhörer verbunden oder sie trennen sich beim Klingeln: Das Handy vibriert nur. Die Vibration wird für diesen Wecker eingeschaltet. Schaltet sich selbst ab, sobald der Wecker ausgeschaltet oder von selbst verstummt ist, Schlummern behält es.</string>
+    <string name="bc4_headphones_must_note">Das hebt bei diesem Wecker den Handylautsprecher der Muss-Stufe und den Ersatzton auf.</string>
+
+    <!-- Settings -->
+    <string name="bc4_ha_title">Home-Assistant-Bettsensor</string>
+    <string name="bc4_ha_description">Damit kann der Schritt „Bett verlassen“ deinen Bettsensor lesen. Der Token bleibt auf diesem Handy und ist nicht Teil von Sicherungen.</string>
+    <string name="bc4_ha_url">Home-Assistant-URL</string>
+    <string name="bc4_ha_url_placeholder">https://example.duckdns.org</string>
+    <string name="bc4_ha_url_https_only">Nur https:// funktioniert, damit der Token nie unverschlüsselt übertragen wird.</string>
+    <string name="bc4_ha_token">Langlebiger Zugriffstoken</string>
+    <string name="bc4_ha_token_hint">Home Assistant: dein Profil, Sicherheit, Langlebige Zugriffstoken.</string>
+    <string name="bc4_ha_entity">Entität des Bettsensors</string>
+    <string name="bc4_ha_entity_placeholder">binary_sensor.bed_occupied</string>
+    <string name="bc4_ha_empty_seconds">Sekunden außerhalb des Betts</string>
+    <string name="bc4_ha_empty_seconds_hint">Wie lange das Bett leer bleiben muss, bis der Schritt zählt (%1$d bis %2$d).</string>
+    <string name="bc4_ha_test">Verbindung testen</string>
+    <string name="bc4_ha_testing">Wird getestet…</string>
+    <string name="bc4_ha_test_occupied">Verbunden. Das Bett ist gerade belegt.</string>
+    <string name="bc4_ha_test_empty">Verbunden. Das Bett ist gerade leer.</string>
+    <string name="bc4_ha_test_state">Verbunden. Der Sensor meldet „%1$s“.</string>
+    <string name="bc4_ha_test_unauthorized">Home Assistant hat den Token abgelehnt.</string>
+    <string name="bc4_ha_test_not_found">Home Assistant kennt diese Entität nicht.</string>
+    <string name="bc4_ha_test_unreachable">%1$s (%2$s)</string>
+    <string name="bc4_ha_unreachable_network">Home Assistant ist nicht erreichbar.</string>
+    <string name="bc4_ha_unreachable_https">Die URL muss mit https:// beginnen.</string>
+    <string name="bc4_ha_unreachable_response">Home Assistant hat unerwartet geantwortet.</string>
+    <string name="bc4_ha_unreachable_url">Die URL ist ungültig.</string>
+    <string name="bc4_ha_test_incomplete">Fülle zuerst URL, Token und Entität aus.</string>
+
+</resources>
