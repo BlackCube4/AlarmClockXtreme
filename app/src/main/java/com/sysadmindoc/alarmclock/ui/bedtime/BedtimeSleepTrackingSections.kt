@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.bedtime
@@ -101,8 +102,8 @@ private fun PreSleepCorrelationChart(items: List<PreSleepCorrelationItem>) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ChartLegend("More restless", SnoozeYellow)
-            ChartLegend("Calmer", DismissGreen)
+            ChartLegend(stringResource(R.string.bc4i_bed_more_restless), SnoozeYellow)
+            ChartLegend(stringResource(R.string.bc4i_bed_calmer), DismissGreen)
         }
         items.forEach { item ->
             val delta = item.deltaMinutes
@@ -125,7 +126,7 @@ private fun PreSleepCorrelationChart(items: List<PreSleepCorrelationItem>) {
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = item.averageRestlessMinutes?.let { "${it}m avg" } ?: stringResource(R.string.bedtime_no_sleep_data),
+                        text = item.averageRestlessMinutes?.let { stringResource(R.string.bc4i_minutes_avg, it.toInt()) } ?: stringResource(R.string.bedtime_no_sleep_data),
                         color = TextMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -189,9 +190,9 @@ internal fun SonarSleepTrackingSection(
         AppSectionTitle(
             title = stringResource(R.string.bedtime_tracking_sonar_sleep_tracking),
             description = if (state.sonarTrackingActive) {
-                "Experimental overnight movement monitoring is running locally."
+                stringResource(R.string.bc4i_bed_sonar_running)
             } else {
-                "Start a local ultrasonic movement session from Bedtime when you want extra context."
+                stringResource(R.string.bc4i_bed_sonar_intro)
             }
         )
 
@@ -247,9 +248,9 @@ internal fun SonarSleepTrackingSection(
                 onClick = onToggle,
                 selectionSemantics = false,
                 accessibilityLabel = if (state.sonarTrackingActive) {
-                    "Stop sleep-motion tracking"
+                    stringResource(R.string.bc4i_bed_sonar_stop)
                 } else {
-                    "Start sleep-motion tracking"
+                    stringResource(R.string.bc4i_bed_sonar_start)
                 }
             )
         }
@@ -335,7 +336,7 @@ internal fun HealthConnectSleepSection(
             Text(
                 text = stringResource(
                     R.string.bedtime_last_session,
-                    formatSleepMinutes(summary.lastSessionDurationMinutes)
+                    formatSleepMinutes(summary.lastSessionDurationMinutes, stringResource(R.string.bc4i_hours_minutes_short), stringResource(R.string.bc4i_hours_short), stringResource(R.string.bc4i_minutes_short))
                 ),
                 color = TextPrimary,
                 style = MaterialTheme.typography.headlineSmall
@@ -344,10 +345,10 @@ internal fun HealthConnectSleepSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SleepStageChip("Light", summary.lightStageMinutes)
-                SleepStageChip("Deep", summary.deepStageMinutes)
+                SleepStageChip(stringResource(R.string.bc4i_stage_light), summary.lightStageMinutes)
+                SleepStageChip(stringResource(R.string.bc4i_stage_deep), summary.deepStageMinutes)
                 SleepStageChip("REM", summary.remStageMinutes)
-                SleepStageChip("Awake", summary.awakeStageMinutes)
+                SleepStageChip(stringResource(R.string.bc4i_stage_awake), summary.awakeStageMinutes)
             }
         }
         summary.errorMessage?.let { error ->
@@ -364,19 +365,19 @@ internal fun HealthConnectSleepSection(
 @Composable
 private fun SleepStageChip(label: String, minutes: Long) {
     AppStatusChip(
-        label = "$label ${formatSleepMinutes(minutes)}",
+        label = "$label ${formatSleepMinutes(minutes, stringResource(R.string.bc4i_hours_minutes_short), stringResource(R.string.bc4i_hours_short), stringResource(R.string.bc4i_minutes_short))}",
         icon = Icons.Default.NightsStay,
         color = if (minutes > 0) MaterialTheme.colorScheme.primary else TextMuted
     )
 }
 
-private fun formatSleepMinutes(minutes: Long?): String {
-    val value = minutes ?: return "0m"
+private fun formatSleepMinutes(minutes: Long?, hoursMinutes: String, hoursOnly: String, minutesOnly: String): String {
+    val value = minutes ?: 0L
     val hours = value / 60
     val mins = value % 60
     return when {
-        hours > 0 && mins > 0 -> "${hours}h ${mins}m"
-        hours > 0 -> "${hours}h"
-        else -> "${mins}m"
+        hours > 0 && mins > 0 -> hoursMinutes.format(hours, mins)
+        hours > 0 -> hoursOnly.format(hours)
+        else -> minutesOnly.format(mins)
     }
 }

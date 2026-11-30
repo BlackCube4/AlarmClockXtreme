@@ -2434,7 +2434,9 @@ class AlarmService : Service() {
             is24Hour = preferencesManager.getCachedSettings().is24HourFormat,
             weather = AlarmPostDismissController.cachedWeatherSummary(
                 weather = cachedWeather,
-                describeCode = { code -> getString(WeatherCodes.describeRes(code)) }
+                describeCode = { code -> getString(WeatherCodes.describeRes(code)) },
+                highLowTemplate = getString(R.string.bc4i_weather_high_low),
+                precipitationTemplate = getString(R.string.bc4i_weather_precip)
             ),
             nextEvent = AlarmPostDismissController.nextCalendarEventSummary(
                 events = events,

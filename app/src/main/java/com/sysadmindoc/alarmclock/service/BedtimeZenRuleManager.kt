@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:Suppress("DEPRECATION")
 
 package com.sysadmindoc.alarmclock.service
@@ -163,7 +164,7 @@ object BedtimeZenRuleManager {
         if (!valid || parsed == null) {
             return Condition(
                 conditionId,
-                "Bedtime DND schedule unavailable",
+                context.getString(R.string.bc4i_dnd_unavailable),
                 Condition.STATE_ERROR
             )
         }
@@ -171,9 +172,9 @@ object BedtimeZenRuleManager {
         val active = isWithinWindow(LocalTime.now(), parsed.start, parsed.end)
         val state = if (active) Condition.STATE_TRUE else Condition.STATE_FALSE
         val summary = if (active) {
-            "Bedtime DND active until ${formatTime(parsed.end, is24h = false)}"
+            context.getString(R.string.bc4i_dnd_active_until, formatTime(parsed.end, android.text.format.DateFormat.is24HourFormat(context)))
         } else {
-            "Bedtime DND starts at ${formatTime(parsed.start, is24h = false)}"
+            context.getString(R.string.bc4i_dnd_starts_at, formatTime(parsed.start, android.text.format.DateFormat.is24HourFormat(context)))
         }
         return Condition(conditionId, summary, state)
     }

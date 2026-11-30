@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.share
 
 import android.content.Context
@@ -52,7 +53,7 @@ class SharedAlarmImportViewModel @Inject constructor(
                 onSaved(id)
             } catch (_: Exception) {
                 _uiState.value = SharedAlarmImportUiState(
-                    error = "Could not save this shared alarm. Check the link and try again."
+                    error = context.getString(com.sysadmindoc.alarmclock.R.string.bc4i_share_save_failed)
                 )
             }
         }

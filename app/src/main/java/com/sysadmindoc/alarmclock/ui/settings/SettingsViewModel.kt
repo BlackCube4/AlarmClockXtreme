@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.settings
 
 import android.app.Application
@@ -247,7 +248,7 @@ class SettingsViewModel @Inject constructor(
             isIgnoringBatteryOptimizations = battery.isIgnoring,
             needsBatteryGuidance = battery.needsGuidance,
             manufacturerName = guidance?.manufacturer ?: Build.MANUFACTURER.replaceFirstChar { it.uppercase() },
-            batteryGuidanceSteps = guidance?.steps ?: emptyList(),
+            batteryGuidanceSteps = guidance?.steps?.map { ManufacturerCompat.localizedStep(application, it) } ?: emptyList(),
             batteryGuidanceTitle = guidance?.let { getApplication<Application>().getString(it.titleRes) }.orEmpty(),
             batteryGuidanceUrl = guidance?.dontKillMyAppUrl ?: "",
             androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",

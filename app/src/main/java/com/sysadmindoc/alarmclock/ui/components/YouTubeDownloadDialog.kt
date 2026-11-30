@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.components
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -233,6 +234,8 @@ fun YouTubeDownloadDialog(
 
     val scope = rememberCoroutineScope()
 
+    val previewPlayFailedText = stringResource(R.string.bc4i_yt_preview_play_failed)
+    val previewStartFailedText = stringResource(R.string.bc4i_yt_preview_start_failed)
     fun setStatus(message: String, isError: Boolean = false) {
         statusMessage = message
         engineStatusRes = 0
@@ -285,7 +288,7 @@ fun YouTubeDownloadDialog(
                             }
                             setOnCompletionListener { stopPreview() }
                             setOnErrorListener { _, _, _ ->
-                                setStatus("That preview could not play. Try another result.", isError = true)
+                                setStatus(previewPlayFailedText, isError = true)
                                 stopPreview()
                                 true
                             }
@@ -293,7 +296,7 @@ fun YouTubeDownloadDialog(
                         }
                         mediaPlayerHolder.value = player
                     } catch (_: Exception) {
-                        setStatus("That preview could not start. Try another result.", isError = true)
+                        setStatus(previewStartFailedText, isError = true)
                         stopPreview()
                     }
                 },
@@ -505,7 +508,7 @@ private fun EngineUpdatePanel(
             )
             Text(
                 text = versionName
-                    ?.let { "yt-dlp $it. Update only if YouTube search or downloads stop working." }
+                    ?.let { stringResource(R.string.bc4i_yt_engine_version, it) }
                     ?: stringResource(R.string.components_update_yt_dlp_only_if_youtube),
                 color = TextSecondary,
                 style = MaterialTheme.typography.bodySmall
@@ -874,15 +877,13 @@ internal fun youTubeDialogErrorMessage(
  */
 @Composable
 private fun DownloadingHint() {
-    val phases = remember {
-        listOf(
-            "Finding the audio…",
-            "Connecting to YouTube…",
-            "Downloading audio…",
-            "Almost there…",
-            "Saving to your alarms…"
-        )
-    }
+    val phases = listOf(
+        stringResource(R.string.bc4i_yt_phase_1),
+        stringResource(R.string.bc4i_yt_phase_2),
+        stringResource(R.string.bc4i_yt_phase_3),
+        stringResource(R.string.bc4i_yt_phase_4),
+        stringResource(R.string.bc4i_yt_phase_5)
+    )
     var progress by remember { mutableStateOf(0f) }
     var phaseIndex by remember { mutableStateOf(0) }
 

@@ -432,7 +432,7 @@ fun AlarmListScreen(
                                         trailingIcon = {
                                             if (searchQuery.isNotBlank()) {
                                                 IconButton(onClick = { searchQuery = "" }) {
-                                                    Icon(Icons.Default.Clear, "Clear search", tint = TextMuted)
+                                                    Icon(Icons.Default.Clear, stringResource(R.string.bc4i_list_clear_search), tint = TextMuted)
                                                 }
                                             }
                                         },
@@ -856,12 +856,14 @@ private fun AlarmDetailPane(
     onBrowseTemplates: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val detailPaneDescription = stringResource(R.string.bc4i_list_detail_pane)
+    val detailPaneForTemplate = stringResource(R.string.bc4i_list_detail_pane_for)
     AppSurfaceCard(
         modifier = modifier.semantics {
             contentDescription = if (alarm == null) {
-                "Alarm detail pane"
+                detailPaneDescription
             } else {
-                "Alarm detail pane for ${alarm.label.ifBlank { formatAlarmTime(alarm, is24Hour) }}"
+                detailPaneForTemplate.format(alarm.label.ifBlank { formatAlarmTime(alarm, is24Hour) })
             }
         },
         highlighted = alarm?.isEnabled == true
@@ -1535,7 +1537,7 @@ private fun SelectionActionBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onClearSelection) {
-                        Icon(Icons.Default.Close, "Clear selection", tint = TextPrimary)
+                        Icon(Icons.Default.Close, stringResource(R.string.bc4i_list_clear_selection), tint = TextPrimary)
                     }
                     Column {
                         Text(stringResource(R.string.alarmlist_selected, selectedCount), color = TextPrimary, style = MaterialTheme.typography.titleSmall)
@@ -1680,13 +1682,13 @@ private fun shareAlarm(context: Context, alarm: Alarm, is24Hour: Boolean) {
         context.getString(R.string.alarm_list_share_default_title, formatAlarmTime(alarm, is24Hour))
     }
     val shareText = buildString {
-        appendLine("AlarmClockXtreme alarm: $title")
-        appendLine("Time: ${formatAlarmTime(alarm, is24Hour)}")
-        append("Import: $deepLink")
+        appendLine(context.getString(R.string.bc4i_share_title, title))
+        appendLine(context.getString(R.string.bc4i_share_time, formatAlarmTime(alarm, is24Hour)))
+        append(context.getString(R.string.bc4i_share_import, deepLink))
     }
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "AlarmClockXtreme alarm: $title")
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.bc4i_share_title, title))
         putExtra(Intent.EXTRA_TEXT, shareText)
     }
     runCatching {

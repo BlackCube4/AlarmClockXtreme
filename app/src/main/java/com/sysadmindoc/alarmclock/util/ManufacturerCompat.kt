@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.util
 
 import android.content.ComponentName
@@ -252,5 +253,33 @@ object ManufacturerCompat {
         } catch (e: PackageManager.NameNotFoundException) {
             false
         }
+    }
+
+    /** BlackCube4: the steps above in the app language; unknown text is shown as it is. */
+    fun localizedStep(context: Context, step: String): String {
+        val res = when (step) {
+            "Open Settings > Battery" -> R.string.bc4i_step_samsung_1
+            "Tap 'Background usage limits'" -> R.string.bc4i_step_samsung_2
+            "Tap 'Never sleeping apps'" -> R.string.bc4i_step_samsung_3
+            "Add AlarmClockXtreme to the list" -> R.string.bc4i_step_samsung_4
+            "Open Settings > Apps > Manage apps" -> R.string.bc4i_step_xiaomi_1
+            "Find AlarmClockXtreme and tap it" -> R.string.bc4i_step_xiaomi_2
+            "Enable 'Autostart'" -> R.string.bc4i_step_xiaomi_3
+            "Set Battery saver to 'No restrictions'" -> R.string.bc4i_step_xiaomi_4
+            "Open Settings > Battery > Battery optimization" -> R.string.bc4i_step_oneplus_1
+            "Find AlarmClockXtreme" -> R.string.bc4i_step_find
+            "Select 'Don't optimize'" -> R.string.bc4i_step_oneplus_3
+            "Open Settings > Battery > App launch" -> R.string.bc4i_step_huawei_1
+            "Disable 'Manage automatically'" -> R.string.bc4i_step_huawei_3
+            "Enable all three toggles manually" -> R.string.bc4i_step_huawei_4
+            "Open Settings > Battery > App battery management" -> R.string.bc4i_step_coloros_1
+            "Enable 'Allow background activity' and 'Allow auto-launch'" -> R.string.bc4i_step_coloros_3
+            "Set Battery optimization to 'Don't optimize'" -> R.string.bc4i_step_coloros_4
+            "Open Settings > Battery > Background power consumption" -> R.string.bc4i_step_vivo_1
+            "Find AlarmClockXtreme and allow high background power" -> R.string.bc4i_step_vivo_2
+            "Open Settings > Apps > Auto-start and enable AlarmClockXtreme" -> R.string.bc4i_step_vivo_3
+            else -> return step
+        }
+        return context.getString(res)
     }
 }

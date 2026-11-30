@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmlist
 
 import com.sysadmindoc.alarmclock.R
@@ -216,7 +217,7 @@ class AlarmListViewModel @Inject constructor(
                 val avg = eventRepository.avgSnoozeCountForAlarm(alarm.id) ?: continue
                 if (avg >= 3.0) {
                     val label = alarm.label.ifBlank { "%d:%02d".format(alarm.hour, alarm.minute) }
-                    emitFeedback("\"$label\" averages ${avg.toInt()} snoozes. Try moving it 15 minutes later.")
+                    emitFeedback(context.getString(R.string.bc4i_list_snooze_suggest, label, avg.toInt()))
                     prefs.edit().putString("last_suggest_day", today).apply()
                     break
                 }
@@ -246,7 +247,7 @@ class AlarmListViewModel @Inject constructor(
         _sortOrder.value = AlarmSortOrder.MANUAL
         viewModelScope.launch {
             repository.updateSortOrders(reorderedIds)
-            emitFeedback("Manual alarm order saved")
+            emitFeedback(context.getString(R.string.bc4i_list_order_saved))
         }
     }
 
@@ -322,11 +323,7 @@ class AlarmListViewModel @Inject constructor(
             clearSelection()
             if (enabledCount > 0) {
                 emitFeedback(
-                    if (enabledCount == 1) {
-                        "1 alarm enabled"
-                    } else {
-                        "$enabledCount alarms enabled"
-                    }
+                    context.resources.getQuantityString(R.plurals.bc4i_list_enabled_count, enabledCount, enabledCount)
                 )
             }
         }
@@ -343,11 +340,7 @@ class AlarmListViewModel @Inject constructor(
             clearSelection()
             if (ids.isNotEmpty()) {
                 emitFeedback(
-                    if (ids.size == 1) {
-                        "1 alarm paused"
-                    } else {
-                        "${ids.size} alarms paused"
-                    }
+                    context.resources.getQuantityString(R.plurals.bc4i_list_paused_count, ids.size, ids.size)
                 )
             }
         }
@@ -368,13 +361,13 @@ class AlarmListViewModel @Inject constructor(
                 val nextTrigger = calculator.calculate(alarm)
                 repository.setEnabled(alarm.id, enabled = true, nextTrigger = nextTrigger)
                 scheduler.schedule(alarm.copy(isEnabled = true, nextTriggerTime = nextTrigger))
-                emitFeedback("Alarm enabled for ${formatFeedbackTime(nextTrigger)}")
+                emitFeedback(context.getString(R.string.bc4i_list_enabled_for, formatFeedbackTime(nextTrigger)))
             } else {
                 val lockMinutes = preferencesManager.getCachedSettings().cancellationLockMinutes
                 if (lockMinutes > 0 && alarm.nextTriggerTime > 0) {
                     val minutesUntilFire = (alarm.nextTriggerTime - System.currentTimeMillis()) / 60_000
                     if (minutesUntilFire in 0..lockMinutes) {
-                        emitFeedback("Locked. It rings in $minutesUntilFire min. Long-press the switch to override.")
+                        emitFeedback(context.getString(R.string.bc4i_list_locked, minutesUntilFire.toInt()))
                         return@launch
                     }
                 }
@@ -386,7 +379,7 @@ class AlarmListViewModel @Inject constructor(
     fun forceDisableAlarm(alarm: Alarm) {
         viewModelScope.launch {
             disableAlarm(alarm)
-            emitFeedback("Lock overridden, alarm paused")
+            emitFeedback(context.getString(R.string.bc4i_list_lock_overridden))
         }
     }
 
@@ -394,7 +387,7 @@ class AlarmListViewModel @Inject constructor(
         repository.setEnabled(alarm.id, enabled = false, nextTrigger = 0)
         scheduler.cancel(alarm.id)
         scheduler.syncBedtimeDndRule()
-        emitFeedback("Alarm paused")
+        emitFeedback(context.getString(R.string.bc4i_list_paused))
     }
 
     fun deleteAlarm(alarm: Alarm) {
@@ -458,9 +451,9 @@ class AlarmListViewModel @Inject constructor(
             scheduler.schedule(saved.copy(nextTriggerTime = nextTrigger))
             emitFeedback(
                 if (duplicate.label.isBlank()) {
-                    "Alarm duplicated"
+                    context.getString(R.string.bc4i_list_duplicated)
                 } else {
-                    "\"${duplicate.label}\" duplicated"
+                    context.getString(R.string.bc4i_list_duplicated_named, duplicate.label)
                 }
             )
         }
@@ -492,7 +485,7 @@ class AlarmListViewModel @Inject constructor(
 
             val id = repository.save(alarm)
             scheduler.scheduleAt(alarm.copy(id = id), triggerTime)
-            emitFeedback("Quick alarm set for ${formatFeedbackTime(triggerTime)}")
+            emitFeedback(context.getString(R.string.bc4i_list_quick_set, formatFeedbackTime(triggerTime)))
         }
     }
 
@@ -596,16 +589,12 @@ class AlarmListViewModel @Inject constructor(
             repository.updateNextTrigger(alarm.id, afterSkip)
             scheduler.scheduleAt(updated, afterSkip)
 
-            val skippedDate = Instant.ofEpochMilli(afterSkip)
-                .atZone(ZoneId.systemDefault())
-                .format(
-                    DateTimeFormatter.ofPattern(
-                        "EEE, MMM d 'at' " + AlarmTimeFormatter.pattern(
-                            preferencesManager.getCachedSettings().is24HourFormat
-                        )
-                    )
-                )
-            emitFeedback("Skipped the next one. Back on $skippedDate")
+            val skippedAt = Instant.ofEpochMilli(afterSkip).atZone(ZoneId.systemDefault())
+            val locale = context.resources.configuration.locales[0]
+            val skippedDate = skippedAt.format(
+                DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale)
+            )
+            emitFeedback(context.getString(R.string.bc4i_list_skipped, skippedDate, formatFeedbackTime(afterSkip)))
         }
     }
 

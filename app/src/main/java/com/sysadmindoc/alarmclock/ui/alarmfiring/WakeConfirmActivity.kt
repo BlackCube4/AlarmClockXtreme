@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.alarmfiring
@@ -271,11 +272,12 @@ private fun WakeConfirmScreen(
                         color = TextPrimary,
                         style = MaterialTheme.typography.headlineSmall
                     )
+                    val confirmWithinA11y = stringResource(R.string.bc4i_wake_confirm_within_a11y)
                     Text(
                         text = if (secondsLeft > 0) {
-                            "Confirm within ${secondsLeft}s or the alarm will ring again."
+                            stringResource(R.string.bc4i_wake_confirm_within, secondsLeft)
                         } else {
-                            "Time's up. The alarm is ringing again."
+                            stringResource(R.string.bc4i_wake_confirm_times_up)
                         },
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodyMedium,
@@ -287,7 +289,7 @@ private fun WakeConfirmScreen(
                         // by the separate live region below.
                         modifier = Modifier.clearAndSetSemantics {
                             contentDescription = if (secondsLeft > 0) {
-                                "Confirm within $secondsLeft seconds or the alarm will ring again."
+                                confirmWithinA11y.format(secondsLeft)
                             } else {
                                 ""
                             }

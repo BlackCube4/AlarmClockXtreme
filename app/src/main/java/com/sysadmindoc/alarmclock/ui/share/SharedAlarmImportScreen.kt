@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.share
@@ -78,7 +79,8 @@ fun SharedAlarmImportScreen(
     viewModel: SharedAlarmImportViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val riskyFields = remember(alarm) { alarm.sharedImportRiskLabels() }
+    val shareContext = LocalContext.current
+    val riskyFields = remember(alarm) { alarm.sharedImportRiskLabels().map(shareContext::getString) }
     var stripRiskyFields by remember(alarm) { mutableStateOf(riskyFields.isNotEmpty()) }
 
     Column(
@@ -307,9 +309,9 @@ private fun PrivateReferenceToggle(
                 )
                 Text(
                     text = if (checked) {
-                        "Recommended for alarms from other people or public links."
+                        stringResource(R.string.bc4i_share_strip_on)
                     } else {
-                        "Keep only when you trust the sender and need these references."
+                        stringResource(R.string.bc4i_share_strip_off)
                     },
                     color = TextSecondary,
                     style = MaterialTheme.typography.bodySmall
@@ -368,23 +370,23 @@ private fun Alarm.soundSummary(): String {
     }
 }
 
-private fun Alarm.sharedImportRiskLabels(): List<String> = buildList {
-    if (ringtoneUri.isNotBlank() || ringtonePool.isNotBlank()) add("Custom sound URI")
-    if (spotifyUri.isNotBlank()) add("Spotify URI")
-    if (internetRadioUrl.isNotBlank()) add("Internet radio URL")
-    if (guardianEnabled || guardianPhone.isNotBlank()) add("Guardian Angel contact")
-    if (hueEnabled) add("Philips Hue sunrise setting")
-    if (nfcTagId.isNotBlank()) add("NFC tag identifier")
-    if (barcodeValue.isNotBlank()) add("Barcode or QR value")
-    if (photoMatchUri.isNotBlank()) add("Photo match URI")
-    if (wifiDismissSsid.isNotBlank()) add("Wi-Fi SSID")
-    if (locationDismissEnabled) add("Location dismiss coordinates")
-    if (morningRoutine.isNotBlank()) add("Morning routine text")
+private fun Alarm.sharedImportRiskLabels(): List<Int> = buildList {
+    if (ringtoneUri.isNotBlank() || ringtonePool.isNotBlank()) add(R.string.bc4i_share_risk_sound)
+    if (spotifyUri.isNotBlank()) add(R.string.bc4i_share_risk_spotify)
+    if (internetRadioUrl.isNotBlank()) add(R.string.bc4i_share_risk_radio)
+    if (guardianEnabled || guardianPhone.isNotBlank()) add(R.string.bc4i_share_risk_guardian)
+    if (hueEnabled) add(R.string.bc4i_share_risk_hue)
+    if (nfcTagId.isNotBlank()) add(R.string.bc4i_share_risk_nfc)
+    if (barcodeValue.isNotBlank()) add(R.string.bc4i_share_risk_barcode)
+    if (photoMatchUri.isNotBlank()) add(R.string.bc4i_share_risk_photo)
+    if (wifiDismissSsid.isNotBlank()) add(R.string.bc4i_share_risk_wifi)
+    if (locationDismissEnabled) add(R.string.bc4i_share_risk_location)
+    if (morningRoutine.isNotBlank()) add(R.string.bc4i_share_risk_routine)
     if (challengeType.uppercase(Locale.US) in referenceBackedChallenges) {
-        add("Reference-backed challenge")
+        add(R.string.bc4i_share_risk_challenge)
     }
     if (challengeChain.split(",").any { it.trim().uppercase(Locale.US) in referenceBackedChallenges }) {
-        add("Challenge chain reference")
+        add(R.string.bc4i_share_risk_chain)
     }
 }
 

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.directboot
 
 import android.app.Notification
@@ -133,7 +134,7 @@ class DirectBootAlarmService : Service() {
             .setAutoCancel(false)
             .setContentIntent(fullScreenIntent)
             .setFullScreenIntent(fullScreenIntent, true)
-            .addAction(R.drawable.ic_alarm, "Stop", stopPendingIntent)
+            .addAction(R.drawable.ic_alarm, getString(R.string.direct_boot_alarm_stop), stopPendingIntent)
         return builder.build()
     }
 

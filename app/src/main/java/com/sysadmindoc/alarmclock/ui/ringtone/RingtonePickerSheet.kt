@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.ringtone
@@ -126,6 +127,7 @@ fun RingtonePickerSheet(
     var playingUri by remember { mutableStateOf<String?>(null) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var previewError by remember { mutableStateOf("") }
+    val previewFailedText = stringResource(R.string.bc4i_ringtone_preview_failed)
     var showYouTubeDialog by rememberSaveable { mutableStateOf(false) }
     val savedToAlarmsTemplate = stringResource(R.string.ringtone_saved_to_alarms)
     val savedToAlarmsMessage = { title: String -> savedToAlarmsTemplate.format(title) }
@@ -248,15 +250,14 @@ fun RingtonePickerSheet(
             player.setOnPreparedListener { it.start() }
             player.setOnErrorListener { _, _, _ ->
                 stopPreview()
-                previewError =
-                    "Could not preview that tone. You can still select it for the alarm."
+                previewError = previewFailedText
                 true
             }
             player.setOnCompletionListener { stopPreview() }
             player.prepareAsync()
         } catch (_: Exception) {
             stopPreview()
-            previewError = "Could not preview that tone. You can still select it for the alarm."
+            previewError = previewFailedText
         }
     }
 
@@ -380,7 +381,7 @@ fun RingtonePickerSheet(
             if (ringtoneLoad.enumerationFailed) {
                 AppInlineNotice(
                     title = stringResource(R.string.ringtone_sound_list_limited),
-                    message = ringtoneEnumerationWarning(youTubeAvailable),
+                    message = stringResource(if (youTubeAvailable) R.string.bc4i_ringtone_list_failed_yt else R.string.bc4i_ringtone_list_failed),
                     icon = Icons.Default.Warning,
                     color = SnoozeYellow
                 )

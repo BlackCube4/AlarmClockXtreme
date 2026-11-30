@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.bedtime
@@ -43,19 +44,19 @@ import androidx.compose.ui.res.stringResource
 import com.sysadmindoc.alarmclock.R
 
 private data class SleepSound(
-    val label: String,
+    @androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val preset: SleepNoisePreset
 )
 
 private val SLEEP_SOUNDS = listOf(
-    SleepSound("White Noise", Icons.Default.Waves, SleepNoisePreset.WHITE),
-    SleepSound("Rain", Icons.Default.WaterDrop, SleepNoisePreset.RAIN),
-    SleepSound("Brown Noise", Icons.Default.GraphicEq, SleepNoisePreset.BROWN),
-    SleepSound("Ocean", Icons.Default.Sailing, SleepNoisePreset.OCEAN),
-    SleepSound("Fan", Icons.Default.Air, SleepNoisePreset.FAN),
-    SleepSound("Pink Noise", Icons.Default.GraphicEq, SleepNoisePreset.PINK),
-    SleepSound("Violet Noise", Icons.Default.Waves, SleepNoisePreset.VIOLET),
+    SleepSound(R.string.bc4i_sound_white, Icons.Default.Waves, SleepNoisePreset.WHITE),
+    SleepSound(R.string.bc4i_sound_rain, Icons.Default.WaterDrop, SleepNoisePreset.RAIN),
+    SleepSound(R.string.bc4i_sound_brown, Icons.Default.GraphicEq, SleepNoisePreset.BROWN),
+    SleepSound(R.string.bc4i_sound_ocean, Icons.Default.Sailing, SleepNoisePreset.OCEAN),
+    SleepSound(R.string.bc4i_sound_fan, Icons.Default.Air, SleepNoisePreset.FAN),
+    SleepSound(R.string.bc4i_sound_pink, Icons.Default.GraphicEq, SleepNoisePreset.PINK),
+    SleepSound(R.string.bc4i_sound_violet, Icons.Default.Waves, SleepNoisePreset.VIOLET),
 )
 
 @Composable
@@ -98,13 +99,13 @@ internal fun SleepSoundsSection(
                     ) {
                         Icon(
                             imageVector = sound.icon,
-                            contentDescription = sound.label,
+                            contentDescription = stringResource(sound.label),
                             tint = if (isActive) MaterialTheme.colorScheme.primary else TextSecondary,
                             modifier = Modifier.size(24.dp)
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = sound.label,
+                                text = stringResource(sound.label),
                                 color = TextPrimary,
                                 style = MaterialTheme.typography.titleSmall
                             )
@@ -155,9 +156,9 @@ internal fun SleepSoundsSection(
             tapers.forEach { seconds ->
                 AppFilterChip(
                     label = when {
-                        seconds < 60 -> "${seconds}s"
+                        seconds < 60 -> stringResource(R.string.bc4i_seconds_short, seconds)
                         seconds % 60 == 0 -> stringResource(R.string.alarmlist_min, seconds / 60)
-                        else -> "${seconds}s"
+                        else -> stringResource(R.string.bc4i_seconds_short, seconds)
                     },
                     selected = state.sleepSoundFadeSeconds == seconds,
                     onClick = { viewModel.setSleepSoundFadeSeconds(seconds) },

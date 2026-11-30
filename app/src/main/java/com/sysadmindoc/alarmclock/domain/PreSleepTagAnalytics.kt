@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.domain
 
 import com.sysadmindoc.alarmclock.data.local.entity.ActigraphySession
@@ -37,6 +38,23 @@ object PreSleepTags {
     )
 
     fun labelFor(key: String): String = all.firstOrNull { it.key == key }?.label ?: key
+
+    /** BlackCube4: translated label and helper; the English ones above stay as keys for tests. */
+    fun labelRes(key: String): Int? = when (key) {
+        CAFFEINE -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_caffeine
+        EXERCISE -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_exercise
+        ALCOHOL -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_alcohol
+        STRESS -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_stress
+        else -> null
+    }
+
+    fun helperRes(key: String): Int? = when (key) {
+        CAFFEINE -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_caffeine_helper
+        EXERCISE -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_exercise_helper
+        ALCOHOL -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_alcohol_helper
+        STRESS -> com.sysadmindoc.alarmclock.R.string.bc4i_tag_stress_helper
+        else -> null
+    }
 }
 
 object PreSleepTagAnalytics {

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.worldclock
 
 import androidx.compose.ui.res.pluralStringResource
@@ -362,9 +363,9 @@ private fun AddTimeZoneDialog(
                             }
                             Text(
                                 text = if (showNoResults) {
-                                    "Try a broader city name, or search a region such as Europe or America."
+                                    stringResource(R.string.bc4i_world_no_results)
                                 } else {
-                                    "Type at least two characters to search the available time zones."
+                                    stringResource(R.string.bc4i_world_type_more)
                                 },
                                 color = TextSecondary,
                                 style = MaterialTheme.typography.bodySmall

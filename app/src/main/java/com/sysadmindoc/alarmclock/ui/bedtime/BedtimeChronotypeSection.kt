@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.bedtime
@@ -42,9 +43,9 @@ internal fun ChronotypeSection(
         AppSectionTitle(
             title = stringResource(R.string.chronotype_chronotype_estimate),
             description = if (state.chronotypeComplete) {
-                "Your natural timing preference is folded into the sleep target."
+                stringResource(R.string.bc4i_chrono_done)
             } else {
-                "Estimate your morning/evening tilt for a calmer target window."
+                stringResource(R.string.bc4i_chrono_intro)
             }
         )
 
@@ -85,7 +86,7 @@ internal fun ChronotypeSection(
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = question.prompt,
+                    text = stringResource(question.prompt),
                     color = TextPrimary,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
@@ -96,7 +97,7 @@ internal fun ChronotypeSection(
                 ) {
                     question.options.forEachIndexed { answerIndex, label ->
                         AppFilterChip(
-                            label = label,
+                            label = stringResource(label),
                             selected = state.chronotypeAnswers.getOrNull(questionIndex) == answerIndex,
                             onClick = { onAnswer(questionIndex, answerIndex) },
                             selectionSemantics = true

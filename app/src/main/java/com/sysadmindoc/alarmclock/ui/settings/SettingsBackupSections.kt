@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -763,7 +764,7 @@ private fun BackupImportPreviewDialog(
                     )
                     preview.privateDataCategories.forEach { category ->
                         Text(
-                            text = stringResource(R.string.settings_list_item, category),
+                            text = stringResource(R.string.settings_list_item, com.sysadmindoc.alarmclock.data.backup.BackupLabelText.localize(LocalContext.current, category)),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -791,7 +792,7 @@ private fun BackupImportPreviewDialog(
                         )
                         preview.unusableMedia.forEach { value ->
                             Text(
-                                text = stringResource(R.string.settings_list_item, value),
+                                text = stringResource(R.string.settings_list_item, com.sysadmindoc.alarmclock.data.backup.BackupLabelText.localize(LocalContext.current, value)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -811,7 +812,7 @@ private fun BackupImportPreviewDialog(
                         )
                         preview.riskyImportValues.forEach { value ->
                             Text(
-                                text = stringResource(R.string.settings_list_item, value),
+                                text = stringResource(R.string.settings_list_item, com.sysadmindoc.alarmclock.data.backup.BackupLabelText.localize(LocalContext.current, value)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -929,7 +930,7 @@ private fun BackupExportWarningDialog(
                 )
                 warning.categories.forEach { category ->
                     Text(
-                        text = stringResource(R.string.settings_list_item, category),
+                        text = stringResource(R.string.settings_list_item, com.sysadmindoc.alarmclock.data.backup.BackupLabelText.localize(LocalContext.current, category)),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )

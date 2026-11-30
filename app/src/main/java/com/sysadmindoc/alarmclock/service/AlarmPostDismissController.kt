@@ -92,7 +92,9 @@ internal object AlarmPostDismissController {
      */
     fun cachedWeatherSummary(
         weather: WeatherResponse?,
-        describeCode: (Int) -> String
+        describeCode: (Int) -> String,
+        highLowTemplate: String = "high %1${'$'}d, low %2${'$'}d",
+        precipitationTemplate: String = "%1${'$'}d%% precipitation"
     ): String {
         val response = weather ?: return ""
         val current = response.current
@@ -105,10 +107,10 @@ internal object AlarmPostDismissController {
             val high = daily?.maxTemp?.firstOrNull()?.roundToInt()
             val low = daily?.minTemp?.firstOrNull()?.roundToInt()
             if (high != null && low != null) {
-                add("high $high, low $low")
+                add(highLowTemplate.format(high, low))
             }
             daily?.precipChance?.firstOrNull()?.takeIf { it > 0 }?.let {
-                add("$it% precipitation")
+                add(precipitationTemplate.format(it))
             }
         }
         return parts.joinToString(" · ")

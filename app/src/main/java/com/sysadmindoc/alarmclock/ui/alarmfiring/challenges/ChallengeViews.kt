@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmfiring.challenges
 
 import androidx.compose.ui.res.pluralStringResource
@@ -291,9 +292,9 @@ fun SequenceChallengeView(
     ) {
         ChallengeSupportText(
             if (nextExpected != null) {
-                "Tap the numbers from lowest to highest. Next target: $nextExpected."
+                stringResource(R.string.bc4i_seq_next, nextExpected.toString())
             } else {
-                "Sequence complete."
+                stringResource(R.string.bc4i_seq_done)
             }
         )
 
@@ -423,10 +424,10 @@ enum class MemoryPhase { SHOWING, INPUT, WRONG }
 enum class EmojiMemoryPhase { REVEALING, INPUT }
 
 // v1.6.0: Rock-paper-scissors support types
-enum class RpsChoice(val emoji: String, val label: String) {
-    ROCK("\uD83E\uDEA8", "Rock"),
-    PAPER("\uD83D\uDCC4", "Paper"),
-    SCISSORS("\u2702\uFE0F", "Scissors")
+enum class RpsChoice(val emoji: String, @androidx.annotation.StringRes val label: Int) {
+    ROCK("\uD83E\uDEA8", R.string.bc4i_rps_rock),
+    PAPER("\uD83D\uDCC4", R.string.bc4i_rps_paper),
+    SCISSORS("\u2702\uFE0F", R.string.bc4i_rps_scissors)
 }
 
 enum class RpsOutcome { WIN, LOSE, DRAW }
@@ -1939,7 +1940,12 @@ fun SimonSaysChallengeView(
         AccentBlue,
         SnoozeYellow
     )
-    val names = listOf("Red", "Green", "Blue", "Yellow")
+    val names = listOf(
+        stringResource(R.string.bc4i_color_red),
+        stringResource(R.string.bc4i_color_green),
+        stringResource(R.string.bc4i_color_blue),
+        stringResource(R.string.bc4i_color_yellow)
+    )
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -2050,7 +2056,12 @@ fun StroopChallengeView(
         AccentBlue,
         SnoozeYellow
     )
-    val names = listOf("Red", "Green", "Blue", "Yellow")
+    val names = listOf(
+        stringResource(R.string.bc4i_color_red),
+        stringResource(R.string.bc4i_color_green),
+        stringResource(R.string.bc4i_color_blue),
+        stringResource(R.string.bc4i_color_yellow)
+    )
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -2145,7 +2156,7 @@ fun RockPaperScissorsChallengeView(
                 RpsOutcome.DRAW -> SnoozeYellow
             }
             ChallengeNotice(
-                text = "${lastRound.playerChoice.emoji} vs ${lastRound.computerChoice.emoji} \u2014 $outcomeText",
+                text = stringResource(R.string.bc4i_rps_vs, lastRound.playerChoice.emoji, lastRound.computerChoice.emoji, outcomeText),
                 accent = outcomeColor,
                 icon = Icons.Default.WarningAmber
             )
@@ -2173,7 +2184,7 @@ fun RockPaperScissorsChallengeView(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(text = choice.emoji, fontSize = 24.sp)
                         Text(
-                            text = choice.label,
+                            text = stringResource(choice.label),
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary
                         )
@@ -2664,6 +2675,8 @@ private fun DifferenceGrid(
     enabled: Boolean,
     onPick: (Int) -> Unit
 ) {
+    val changedTileLabel = stringResource(R.string.bc4i_tile_changed)
+    val originalTileLabel = stringResource(R.string.bc4i_tile_original)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -2684,9 +2697,9 @@ private fun DifferenceGrid(
                                 .clickable(enabled = enabled) { onPick(index) }
                                 .semantics {
                                     contentDescription = if (enabled) {
-                                        "Changed grid tile ${index + 1}"
+                                        changedTileLabel.format(index + 1)
                                     } else {
-                                        "Original grid tile ${index + 1}"
+                                        originalTileLabel.format(index + 1)
                                     }
                                 }
                         )

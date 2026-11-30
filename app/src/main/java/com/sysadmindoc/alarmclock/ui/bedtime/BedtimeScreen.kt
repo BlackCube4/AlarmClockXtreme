@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.bedtime
@@ -170,7 +171,7 @@ fun BedtimeScreen(
 
     val summaryLine = when {
         state.wakeTimeFormatted.isNotBlank() -> {
-            "Plan around your ${state.wakeTimeFormatted} alarm and protect ${state.sleepDurationFormatted} of sleep."
+            stringResource(R.string.bc4i_bed_plan_around, state.wakeTimeFormatted, state.sleepDurationFormatted)
         }
         state.isEnabled -> stringResource(R.string.bedtime_your_wind_down_reminder_is_set)
         else -> stringResource(R.string.bedtime_build_a_calmer_night_routine_with)
@@ -239,9 +240,9 @@ fun BedtimeScreen(
                             )
                             Text(
                                 text = if (state.isEnabled) {
-                                    "Remind me ${state.reminderMinutesBefore} minutes before ${state.bedtimeFormatted}."
+                                    stringResource(R.string.bc4i_bed_remind_before, state.reminderMinutesBefore, state.bedtimeFormatted)
                                 } else {
-                                    "Get a nudge before your target bedtime so nights feel less rushed."
+                                    stringResource(R.string.bc4i_bed_nudge)
                                 },
                                 color = TextSecondary,
                                 style = MaterialTheme.typography.bodyMedium
@@ -475,7 +476,7 @@ fun BedtimeScreen(
                                 AppFilterChip(
                                     selected = false,
                                     onClick = { viewModel.stayUpLate(hours) },
-                                    label = "+${hours}h"
+                                    label = "+" + stringResource(R.string.bc4i_hours_short, hours)
                                 )
                             }
                         }
