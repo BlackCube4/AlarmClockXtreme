@@ -15,7 +15,7 @@ A fork of [AlarmClockXtreme](https://github.com/SysAdminDoc/AlarmClockXtreme) wi
 | Webhooks carry the alarm's priority (`"priority": "must"`) | Settings > Integrations > Webhooks |
 | **German translation** of the whole app (`values-de`), selectable in Settings > App language or Android's per-app language | Settings |
 | **Clock widgets**: "Clock" (just the time, sized to the widget), "Clock and weather" (4x2) and "Clock in one row" (4x1), transparent, with time, date, weather, next alarm with time left, and time left until bedtime. Tap opens the app. All widgets have real preview images | Home screen widgets |
-| **Headphones only** per alarm, for trains: plays only in the headphones (at least 40 % media volume). No headphones, or they disconnect while ringing: vibration only. Lasts for one alarm: turns itself off after dismiss or ring-out (snoozes and "Test now" keep it). Overrides the must speaker and the backup sound | Alarm editor, sound page |
+| **Headphones only** per alarm, for trains: plays only in the headphones (at least 40 % media volume). No headphones, or they disconnect while ringing: vibration only. The alarm list marks these alarms with a yellow headphones line, so the setting is not forgotten. Overrides the must speaker and the backup sound | Alarm editor, sound page |
 
 The matching Home Assistant package (escalation while you stay in bed, wind-down reminder) lives outside this repo.
 
@@ -78,7 +78,7 @@ only a reinstall.
   `ui/navigation/AppNavigation.kt` (tab switches: direction from the tab bar order instead of push/pop, shared-axis timing with
   fixed tweens so the old tab is gone before the new one shows; other pops fade out fully instead of lying over the screen
   below at 72 %), `gradle/verification-metadata.xml` (see below).
-- Headphones only resets in `AlarmService.endHeadphonesOnlyOption`, next to each `outcomes.finishOccurrence` (dismiss, max snooze, auto-silence).
+- Headphones only: the alarm list reads `AlarmExtrasStore.headphonesOnlyIds` and shows a warning line on those cards.
 - Headphones only plays as `USAGE_MEDIA`, because Android duplicates `USAGE_ALARM` to the speaker while headphones are connected.
   On `ACTION_AUDIO_BECOMING_NOISY` the player gain goes to 0 (same path as the call mute), so there may be a split-second blip on
   the speaker before it mutes. Headphones that reconnect mid-ring stay muted until the next ring or snooze.

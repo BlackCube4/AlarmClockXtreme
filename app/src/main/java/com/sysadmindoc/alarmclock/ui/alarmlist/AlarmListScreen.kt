@@ -64,6 +64,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.History
@@ -247,6 +248,10 @@ fun AlarmListScreen(
     // BlackCube4: the order shown while dragging. Moves happen here and are saved
     // once on release, so the list no longer waits for the database mid-drag.
     var dragOrder by remember { mutableStateOf<List<Long>?>(null) }
+    // BlackCube4: alarms that ring only on headphones get a warning, so the setting is not forgotten.
+    val headphonesOnlyIds by remember {
+        com.sysadmindoc.alarmclock.data.extras.AlarmExtrasStore.headphonesOnlyIds(context)
+    }.collectAsStateWithLifecycle(initialValue = emptySet())
     var selectedAlarmId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Read here: the snackbar itself is shown from a coroutine.
     val savedToneTemplate = stringResource(R.string.alarmlist_saved_tone)
@@ -674,6 +679,7 @@ fun AlarmListScreen(
                                             alarm = alarm,
                                             is24Hour = state.is24HourFormat,
                                             dragHandle = dragHandle,
+                                            headphonesOnly = alarm.id in headphonesOnlyIds,
                                             suppressedByVacation = suppressedByVacation,
                                             calendarSkipTag = state.calendarSkips[alarm.id],
                                             pausedUntilMillis = state.pausedUntilMillis,
@@ -1334,6 +1340,7 @@ private fun AlarmCard(
     alarm: Alarm,
     is24Hour: Boolean,
     dragHandle: (@Composable () -> Unit)? = null,
+    headphonesOnly: Boolean = false,
     suppressedByVacation: Boolean = false,
     calendarSkipTag: String? = null,
     pausedUntilMillis: Long = 0L,
@@ -1405,6 +1412,24 @@ private fun AlarmCard(
                         color = if (alarm.isEnabled) TextSecondary else TextMuted,
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    if (headphonesOnly) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Headphones,
+                                contentDescription = null,
+                                tint = SnoozeYellow,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.bc4_list_headphones_only),
+                                color = SnoozeYellow,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
                 }
 
                 Row(

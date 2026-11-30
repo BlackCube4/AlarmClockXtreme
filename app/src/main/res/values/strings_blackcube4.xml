@@ -31,8 +31,9 @@
     <!-- Headphones only -->
     <string name="bc4_headphones_title">Headphones only</string>
     <string name="bc4_headphones_description">For trains and other quiet places: the alarm plays only in your headphones, never on the phone speaker.</string>
-    <string name="bc4_headphones_toggle">Ring only on headphones, next alarm only</string>
-    <string name="bc4_headphones_behaviour">Plays at your headphone volume (at least 40 %). No headphones connected, or they disconnect while ringing: the phone only vibrates. Vibration is turned on for this alarm. Turns itself off once this alarm is dismissed or rang out, snoozes keep it.</string>
+    <string name="bc4_headphones_toggle">Ring only on headphones</string>
+    <string name="bc4_headphones_behaviour">Plays at your headphone volume (at least 40 %). No headphones connected, or they disconnect while ringing: the phone only vibrates. Vibration is turned on for this alarm.</string>
+    <string name="bc4_list_headphones_only">Headphones only</string>
     <string name="bc4_headphones_must_note">This overrides the must priority\'s phone speaker and the backup sound for this alarm.</string>
 
     <!-- Settings -->
