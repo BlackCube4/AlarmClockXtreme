@@ -61,4 +61,17 @@
     <string name="bc4_ha_unreachable_url">The URL is not valid.</string>
     <string name="bc4_ha_test_incomplete">Fill in URL, token and entity first.</string>
 
+    <!-- Clock and weather widget -->
+    <string name="bc4_widget_clock_label">Clock and weather</string>
+    <string name="bc4_widget_clock_description">Time, date and weather like a stock clock widget, plus the time left until bedtime or the alarm. Tap to open the app.</string>
+    <string name="bc4_widget_weather_no_location">For weather, set a city in the Today tab</string>
+    <string name="bc4_widget_compact_label">Clock in one row</string>
+    <string name="bc4_widget_compact_description">Time, weather, date and the time left until bedtime or the alarm, in one row. Tap to open the app.</string>
+    <string name="bc4_widget_alarm_in">Alarm in %1$s</string>
+    <string name="bc4_widget_bed_in">Bedtime in %1$s</string>
+    <string name="bc4_widget_bed_now">Time to sleep</string>
+    <string name="bc4_widget_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="bc4_widget_duration_minutes">%1$d min</string>
+    <!-- Temperature, then the weather description, e.g. "4° Overcast" -->
+    <string name="bc4_widget_weather">%1$s %2$s</string>
 </resources>

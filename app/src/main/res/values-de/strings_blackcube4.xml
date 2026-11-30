@@ -61,4 +61,16 @@
     <string name="bc4_ha_unreachable_url">Die URL ist ungültig.</string>
     <string name="bc4_ha_test_incomplete">Fülle zuerst URL, Token und Entität aus.</string>
 
+    <!-- Clock and weather widget -->
+    <string name="bc4_widget_clock_label">Uhr und Wetter</string>
+    <string name="bc4_widget_clock_description">Uhrzeit, Datum und Wetter wie beim Uhr-Widget des Handys, dazu die Zeit bis zum Schlafengehen oder zum Wecker. Tippen öffnet die App.</string>
+    <string name="bc4_widget_weather_no_location">Fürs Wetter im Tab „Heute“ einen Ort festlegen</string>
+    <string name="bc4_widget_compact_label">Uhr in einer Zeile</string>
+    <string name="bc4_widget_compact_description">Uhrzeit, Wetter, Datum und die Zeit bis zum Schlafengehen oder zum Wecker, in einer Zeile. Tippen öffnet die App.</string>
+    <string name="bc4_widget_alarm_in">Wecker in %1$s</string>
+    <string name="bc4_widget_bed_in">Schlafen in %1$s</string>
+    <string name="bc4_widget_bed_now">Zeit zu schlafen</string>
+    <string name="bc4_widget_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="bc4_widget_duration_minutes">%1$d min</string>
+    <string name="bc4_widget_weather">%1$s %2$s</string>
 </resources>

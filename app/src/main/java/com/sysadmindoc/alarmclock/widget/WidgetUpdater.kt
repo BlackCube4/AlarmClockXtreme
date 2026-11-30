@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.widget
 
 import android.content.Context
@@ -21,6 +22,8 @@ object WidgetUpdater {
 
     fun requestUpdate(context: Context) {
         val appContext = context.applicationContext
+        // BlackCube4: the clock and weather widget shows the next alarm too.
+        ClockWidgets.requestUpdate(appContext)
         scope.launch {
             try {
                 NextAlarmWidget().updateAll(appContext)
