@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
 import android.app.AlarmManager
@@ -96,6 +97,12 @@ class NextAlarmNotifier @Inject constructor(
                     alarm to settings
                 }
                 .collectLatest { (alarm, settings) ->
+                    // BlackCube4: the notification can be switched off entirely.
+                    if (settings.leadMinutes < 0) {
+                        cancelShowWakeup()
+                        dismiss()
+                        return@collectLatest
+                    }
                     if (alarm != null && alarm.nextTriggerTime > System.currentTimeMillis()) {
                         refreshNotificationUntilInvalid(alarm, settings)
                     } else {
@@ -116,7 +123,7 @@ class NextAlarmNotifier @Inject constructor(
         val settings = preferencesManager.getCurrentSettings().toNotificationSettings()
         val alarm = repository.getNextAlarm()
         val now = System.currentTimeMillis()
-        if (alarm != null && alarm.isEnabled && alarm.nextTriggerTime > now &&
+        if (settings.leadMinutes >= 0 && alarm != null && alarm.isEnabled && alarm.nextTriggerTime > now &&
             NextAlarmNotificationTiming.millisUntilShown(
                 settings.leadMinutes, now, alarm.nextTriggerTime
             ) == 0L

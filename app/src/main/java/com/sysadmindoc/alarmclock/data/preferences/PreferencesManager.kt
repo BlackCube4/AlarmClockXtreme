@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.data.preferences
 
 import android.content.Context
@@ -241,7 +242,8 @@ private fun AppSettings.sanitized(): AppSettings {
         lastKnownLatitude = lastKnownLatitude.coerceIn(-90.0, 90.0),
         lastKnownLongitude = lastKnownLongitude.coerceIn(-180.0, 180.0),
         autoSilenceMinutes = autoSilenceMinutes.coerceIn(0, 240),
-        nextAlarmNotificationLeadMinutes = nextAlarmNotificationLeadMinutes.coerceIn(0, 1_440),
+        // BlackCube4: -1 turns the next-alarm notification off.
+        nextAlarmNotificationLeadMinutes = nextAlarmNotificationLeadMinutes.coerceIn(-1, 1_440),
         temperatureUnit = normalizedTemperatureUnit,
         locationName = normalizedLocationName,
         useManualLocation = useManualLocation && normalizedLocationName.isNotBlank(),

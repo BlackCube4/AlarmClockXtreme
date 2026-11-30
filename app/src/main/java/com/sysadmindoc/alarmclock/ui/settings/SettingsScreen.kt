@@ -488,7 +488,7 @@ fun SettingsScreen(
                             expanded = showNextAlarmLeadMenu,
                             onDismissRequest = { showNextAlarmLeadMenu = false }
                         ) {
-                            listOf(0, 10, 15, 30, 60, 120, 240, 480).forEach { minutes ->
+                            listOf(-1, 0, 10, 15, 30, 60, 120, 240, 480).forEach { minutes ->
                                 DropdownMenuItem(
                                     text = { Text(nextAlarmNotificationLeadLabel(minutes)) },
                                     onClick = {
@@ -1477,7 +1477,8 @@ internal fun SettingsActionRow(
 
 @Composable
 private fun nextAlarmNotificationLeadLabel(minutes: Int): String = when {
-    minutes <= 0 -> stringResource(R.string.settings_next_alarm_notification_always)
+    minutes < 0 -> stringResource(R.string.bc4_next_alarm_notification_off)
+    minutes == 0 -> stringResource(R.string.settings_next_alarm_notification_always)
     minutes % 60 == 0 -> pluralStringResource(
         R.plurals.settings_next_alarm_notification_hours_before, minutes / 60, minutes / 60
     )

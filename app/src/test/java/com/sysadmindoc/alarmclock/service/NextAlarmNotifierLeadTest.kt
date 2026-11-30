@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
 import android.app.AlarmManager
@@ -89,5 +90,20 @@ class NextAlarmNotifierLeadTest {
         runBlocking { preferences.update { it.copy(nextAlarmNotificationLeadMinutes = 0) } }
         waitFor("the next-alarm notification") { nextAlarmNotificationPosted() }
         waitFor("the stale show wakeup to go") { showWakeups().isEmpty() }
+    }
+
+    @Test
+    fun `off removes the notification and schedules nothing`() {
+        val trigger = System.currentTimeMillis() + 2 * 60 * 60_000L
+        runBlocking {
+            database.alarmDao().insert(Alarm(hour = 6, minute = 0, isEnabled = true, nextTriggerTime = trigger))
+        }
+
+        notifier.startObserving()
+        waitFor("the next-alarm notification") { nextAlarmNotificationPosted() }
+
+        runBlocking { preferences.update { it.copy(nextAlarmNotificationLeadMinutes = -1) } }
+        waitFor("the notification to go") { !nextAlarmNotificationPosted() }
+        assertTrue(showWakeups().isEmpty())
     }
 }

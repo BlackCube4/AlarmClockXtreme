@@ -61,6 +61,9 @@
     <string name="bc4_ha_unreachable_url">Die URL ist ungültig.</string>
     <string name="bc4_ha_test_incomplete">Fülle zuerst URL, Token und Entität aus.</string>
 
+    <!-- Next-alarm notification -->
+    <string name="bc4_next_alarm_notification_off">Aus</string>
+
     <!-- Clock and weather widget -->
     <string name="bc4_widget_clock_label">Uhr und Wetter</string>
     <string name="bc4_widget_clock_description">Uhrzeit, Datum und Wetter wie beim Uhr-Widget des Handys, dazu die Zeit bis zum Schlafengehen oder zum Wecker. Tippen öffnet die App.</string>

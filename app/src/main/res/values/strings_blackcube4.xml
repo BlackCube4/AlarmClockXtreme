@@ -61,6 +61,9 @@
     <string name="bc4_ha_unreachable_url">The URL is not valid.</string>
     <string name="bc4_ha_test_incomplete">Fill in URL, token and entity first.</string>
 
+    <!-- Next-alarm notification -->
+    <string name="bc4_next_alarm_notification_off">Off</string>
+
     <!-- Clock and weather widget -->
     <string name="bc4_widget_clock_label">Clock and weather</string>
     <string name="bc4_widget_clock_description">Time, date and weather like a stock clock widget, plus the time left until bedtime or the alarm. Tap to open the app.</string>
