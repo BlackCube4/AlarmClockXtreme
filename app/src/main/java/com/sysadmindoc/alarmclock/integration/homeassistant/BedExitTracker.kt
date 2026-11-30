@@ -70,7 +70,7 @@ class BedExitTracker(
     }
 
     companion object {
-        const val DEFAULT_FALLBACK_MILLIS = 45_000L
+        const val DEFAULT_FALLBACK_MILLIS = 30_000L
         const val POLL_INTERVAL_MILLIS = 2_000L
     }
 }

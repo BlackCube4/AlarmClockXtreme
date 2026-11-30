@@ -40,8 +40,26 @@ import com.sysadmindoc.alarmclock.ui.theme.AccentBlue
 import com.sysadmindoc.alarmclock.ui.theme.DismissGreen
 import com.sysadmindoc.alarmclock.ui.theme.SnoozeYellow
 import com.sysadmindoc.alarmclock.ui.theme.TextSecondary
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.sysadmindoc.alarmclock.integration.homeassistant.EntityReading
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
+
+private val readScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+private const val READ_TIMEOUT_MILLIS = 10_000L
+
+private fun hasNetwork(context: Context): Boolean = runCatching {
+    val manager = context.getSystemService(ConnectivityManager::class.java) ?: return true
+    val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+}.getOrDefault(true)
 
 /**
  * Polls the Home Assistant bed sensor while this step is on screen. Calls
@@ -69,7 +87,15 @@ fun BedExitChallengeView(
         val tracker = BedExitTracker(requiredEmptyMillis = settings.requiredEmptySeconds * 1_000L)
         val client = HomeAssistantClient()
         while (isActive) {
-            val observation = client.readState(settings).toBedObservation()
+            // The read runs apart from this loop: a DNS lookup without network can block its
+            // thread far past OkHttp's timeouts, and the fallback must not wait for it.
+            val observation = if (!hasNetwork(context)) {
+                BedObservation.UNREACHABLE
+            } else {
+                val pending = readScope.async { client.readState(settings) }
+                (withTimeoutOrNull(READ_TIMEOUT_MILLIS) { pending.await() }
+                    ?: EntityReading.Unreachable("timeout")).toBedObservation()
+            }
             val next = tracker.observe(observation, SystemClock.elapsedRealtime())
             progress = next
             when (next.outcome) {
