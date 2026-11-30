@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.data.model
 
 import androidx.annotation.StringRes
@@ -212,7 +213,8 @@ data class Alarm(
             "CHESS_MATE",
             "RSVP_READING",
             "PUSH_UP",
-            "PLANK_HOLD"
+            "PLANK_HOLD",
+            "BED_EXIT"
         )
         private val VALID_VIBRATION_PATTERNS = setOf(
             "default",

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.settings
@@ -856,6 +857,9 @@ fun SettingsScreen(
             }
             settingsItem("integrations-dirigera") {
                 IkeaDirigeraSection(state, viewModel)
+            }
+            settingsItem("integrations-home-assistant") {
+                HomeAssistantSection()
             }
             settingsItem("integrations-health") {
             HealthConnectSection(

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.alarmfiring
@@ -126,6 +127,7 @@ import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.DateBackwardsChallen
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.SimonSaysChallengeView
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.StroopChallengeView
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.WifiChallengeView
+import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.BedExitChallengeView
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.RockPaperScissorsChallengeView
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.EmojiMemoryChallengeView
 import com.sysadmindoc.alarmclock.ui.alarmfiring.challenges.TypingSpeedChallengeView
@@ -872,6 +874,14 @@ fun AlarmFiringScreen(
                             )
                         }
 
+                        challenge is Challenge.BedExitChallenge -> {
+                            BedExitChallengeView(
+                                challenge = challenge,
+                                onBedLeft = { viewModel.onBedExitConfirmed(challenge) },
+                                onUnavailable = { message -> viewModel.onBedExitUnavailable(challenge, message) }
+                            )
+                        }
+
                         challenge is Challenge.WifiChallenge -> {
                             WifiChallengeView(
                                 challenge = challenge,
@@ -1336,6 +1346,7 @@ private fun Challenge?.headline(): String = stringResource(
         is Challenge.PlankHoldChallenge -> R.string.firing_challenge_plank_title
         is Challenge.MazeChallenge -> R.string.firing_challenge_maze_title
         is Challenge.WifiChallenge -> R.string.firing_challenge_wifi_title
+        is Challenge.BedExitChallenge -> R.string.bc4_firing_bed_exit_title
         is Challenge.CountSheepChallenge -> R.string.firing_challenge_sheep_title
         is Challenge.SimonSaysChallenge -> R.string.firing_challenge_simon_title
         is Challenge.DateBackwardsChallenge -> R.string.firing_challenge_date_title
@@ -1371,6 +1382,7 @@ private fun Challenge?.supportingText(): String = stringResource(
         is Challenge.PlankHoldChallenge -> R.string.firing_challenge_plank_support
         is Challenge.MazeChallenge -> R.string.firing_challenge_maze_support
         is Challenge.WifiChallenge -> R.string.firing_challenge_wifi_support
+        is Challenge.BedExitChallenge -> R.string.bc4_firing_bed_exit_support
         is Challenge.CountSheepChallenge -> R.string.firing_challenge_sheep_support
         is Challenge.SimonSaysChallenge -> R.string.firing_challenge_simon_support
         is Challenge.DateBackwardsChallenge -> R.string.firing_challenge_date_support
@@ -1405,6 +1417,7 @@ private fun Challenge?.statusDescription(): String = stringResource(
         is Challenge.PlankHoldChallenge -> R.string.firing_challenge_plank_status
         is Challenge.MazeChallenge -> R.string.firing_challenge_maze_status
         is Challenge.WifiChallenge -> R.string.firing_challenge_wifi_status
+        is Challenge.BedExitChallenge -> R.string.bc4_firing_bed_exit_status
         is Challenge.CountSheepChallenge -> R.string.firing_challenge_sheep_status
         is Challenge.SimonSaysChallenge -> R.string.firing_challenge_simon_status
         is Challenge.DateBackwardsChallenge -> R.string.firing_challenge_date_status

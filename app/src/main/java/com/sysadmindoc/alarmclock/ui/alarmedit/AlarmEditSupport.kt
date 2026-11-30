@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.alarmedit
@@ -816,6 +817,7 @@ internal fun String.toAlarmChallengeSummary(): String {
         "PUSH_UP" -> R.string.alarm_edit_challenge_pushup
         "PLANK_HOLD" -> R.string.alarm_edit_challenge_plank
         "WIFI_CONNECT" -> R.string.alarm_edit_challenge_wifi
+        "BED_EXIT" -> R.string.bc4_challenge_bed_exit
         "MAZE" -> R.string.alarm_edit_challenge_maze
         "COUNT_SHEEP" -> R.string.alarm_edit_challenge_sheep
         "SIMON_SAYS" -> R.string.alarm_edit_challenge_simon
@@ -856,6 +858,7 @@ internal fun String.toAlarmChallengeDescription(): String = stringResource(
         "PUSH_UP" -> R.string.alarm_edit_challenge_pushup_description
         "PLANK_HOLD" -> R.string.alarm_edit_challenge_plank_description
         "WIFI_CONNECT" -> R.string.alarm_edit_challenge_wifi_description
+        "BED_EXIT" -> R.string.bc4_challenge_bed_exit_description
         "MAZE" -> R.string.alarm_edit_challenge_maze_description
         "COUNT_SHEEP" -> R.string.alarm_edit_challenge_sheep_description
         "SIMON_SAYS" -> R.string.alarm_edit_challenge_simon_description

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmfiring
 
 import android.util.Log
@@ -910,6 +911,24 @@ class AlarmFiringViewModel @Inject constructor(
      * no NFC adapter). Swaps the active challenge for MATH_MEDIUM for the
      * rest of this ring.
      */
+    // BlackCube4: the bed step reports from BedExitChallengeView, which polls Home Assistant.
+    fun onBedExitConfirmed(from: Challenge.BedExitChallenge) {
+        if (_uiState.value.challenge !== from || _uiState.value.challengeSolved) return
+        proceedToNextChallenge()
+    }
+
+    fun onBedExitUnavailable(from: Challenge.BedExitChallenge, message: String) {
+        if (_uiState.value.challenge !== from || _uiState.value.challengeSolved) return
+        val alarm = currentAlarm ?: _uiState.value.alarm ?: return
+        val substitute = buildChallengeForType(ChallengeType.MATH_MEDIUM, alarm) ?: return
+        _uiState.value = _uiState.value.copy(
+            challenge = substitute,
+            challengeSolved = false,
+            challengeStartedAtMillis = System.currentTimeMillis(),
+            challengeNotice = message
+        )
+    }
+
     fun handleTechnicalFailure(errorCode: String) {
         val alarm = currentAlarm ?: _uiState.value.alarm ?: return
         // Defensive: don't loop if math itself fails (unlikely as it has no dependencies).

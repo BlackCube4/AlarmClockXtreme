@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmfiring.challenges
 
 import com.sysadmindoc.alarmclock.R
@@ -35,7 +36,8 @@ enum class ChallengeType {
     CHESS_MATE,      // v1.15.9: Pick the mate-in-1 move from a small puzzle
     RSVP_READING,    // v1.15.9: Rapid serial visual presentation reading check
     PUSH_UP,         // v1.15.0: Push-up challenge — accelerometer-based push-up detection
-    PLANK_HOLD       // v1.15.0: Plank hold challenge — hold the phone level for N seconds
+    PLANK_HOLD,      // v1.15.0: Plank hold challenge — hold the phone level for N seconds
+    BED_EXIT         // BlackCube4: Home Assistant reports the bed empty for N seconds
 }
 
 sealed class Challenge {
@@ -118,6 +120,13 @@ sealed class Challenge {
     data class WifiChallenge(
         override val type: ChallengeType = ChallengeType.WIFI_CONNECT,
         val requiredSsid: String
+    ) : Challenge()
+
+    // BlackCube4: settings come from HomeAssistantStore when the step is shown.
+    // instanceId keeps two bed steps in one chain from comparing equal.
+    data class BedExitChallenge(
+        override val type: ChallengeType = ChallengeType.BED_EXIT,
+        val instanceId: Long = System.nanoTime()
     ) : Challenge()
 
     data class MazeChallenge(
@@ -426,6 +435,7 @@ object ChallengeGenerator {
         ChallengeType.RSVP_READING -> generateRsvpReading()
         ChallengeType.PUSH_UP -> Challenge.PushUpChallenge(requiredPushUps = 10)
         ChallengeType.PLANK_HOLD -> Challenge.PlankHoldChallenge(requiredSeconds = 30)
+        ChallengeType.BED_EXIT -> Challenge.BedExitChallenge()
     }
 
     /**

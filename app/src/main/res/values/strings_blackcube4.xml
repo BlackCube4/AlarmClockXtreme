@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 BlackCube4 -->
+<resources>
+    <!-- Leave-the-bed challenge -->
+    <string name="bc4_challenge_bed_exit">Leave the bed</string>
+    <string name="bc4_challenge_bed_exit_description">Done once Home Assistant reports the bed empty for the set time. Turns into a math problem if Home Assistant cannot be reached.</string>
+    <string name="bc4_firing_bed_exit_title">Get out of bed</string>
+    <string name="bc4_firing_bed_exit_support">Get up and stay up. Your bed sensor decides when this step is done.</string>
+    <string name="bc4_firing_bed_exit_status">Waiting for the bed to be empty</string>
+    <string name="bc4_bed_exit_checking">Checking the bed sensor…</string>
+    <string name="bc4_bed_exit_in_bed">You are still in bed.</string>
+    <string name="bc4_bed_exit_out_of_bed">Out of bed: %1$d of %2$d s</string>
+    <string name="bc4_bed_exit_sensor_unknown">The bed sensor is offline. Trying again…</string>
+    <string name="bc4_bed_exit_unreachable">Home Assistant is not reachable. Trying again…</string>
+    <string name="bc4_bed_exit_fallback_not_configured">Home Assistant is not set up in Settings, so this step became a math problem.</string>
+    <string name="bc4_bed_exit_fallback_unreachable">The bed sensor could not be read, so this step became a math problem.</string>
+    <string name="bc4_bed_exit_fallback_misconfigured">Home Assistant rejected the token or does not know the bed sensor, so this step became a math problem.</string>
+
+    <!-- Settings -->
+    <string name="bc4_ha_title">Home Assistant bed sensor</string>
+    <string name="bc4_ha_description">Lets the "Leave the bed" step read your bed sensor. The token stays on this phone and is not part of backups.</string>
+    <string name="bc4_ha_url">Home Assistant URL</string>
+    <string name="bc4_ha_url_placeholder">https://example.duckdns.org</string>
+    <string name="bc4_ha_url_https_only">Only https:// works, so the token never travels unencrypted.</string>
+    <string name="bc4_ha_token">Long-lived access token</string>
+    <string name="bc4_ha_token_hint">Home Assistant: your profile, Security, Long-lived access tokens.</string>
+    <string name="bc4_ha_entity">Bed sensor entity</string>
+    <string name="bc4_ha_entity_placeholder">binary_sensor.bed_occupied</string>
+    <string name="bc4_ha_empty_seconds">Seconds out of bed</string>
+    <string name="bc4_ha_empty_seconds_hint">How long the bed has to stay empty before the step counts (%1$d to %2$d).</string>
+    <string name="bc4_ha_test">Test connection</string>
+    <string name="bc4_ha_testing">Testing…</string>
+    <string name="bc4_ha_test_occupied">Connected. The bed is occupied right now.</string>
+    <string name="bc4_ha_test_empty">Connected. The bed is empty right now.</string>
+    <string name="bc4_ha_test_state">Connected. The sensor reports \"%1$s\".</string>
+    <string name="bc4_ha_test_unauthorized">Home Assistant rejected the token.</string>
+    <string name="bc4_ha_test_not_found">Home Assistant does not know this entity.</string>
+    <string name="bc4_ha_test_unreachable">%1$s (%2$s)</string>
+    <string name="bc4_ha_unreachable_network">Home Assistant is not reachable.</string>
+    <string name="bc4_ha_unreachable_https">The URL must start with https://.</string>
+    <string name="bc4_ha_unreachable_response">Home Assistant gave an unexpected answer.</string>
+    <string name="bc4_ha_unreachable_url">The URL is not valid.</string>
+    <string name="bc4_ha_test_incomplete">Fill in URL, token and entity first.</string>
+
+</resources>
