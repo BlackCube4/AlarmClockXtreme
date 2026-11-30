@@ -14,6 +14,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/** How hard an alarm tries to get you up. Sent to Home Assistant with every webhook. */
+enum class WakePriority(val wireName: String) {
+    NICE("nice"),
+    SHOULD("should"),
+    MUST("must");
+
+    companion object {
+        fun fromWireName(name: String?): WakePriority? =
+            entries.firstOrNull { it.wireName == name?.trim()?.lowercase() }
+    }
+}
+
 data class HomeAssistantSettings(
     val baseUrl: String = "",
     val token: String = "",
@@ -68,6 +80,7 @@ object HomeAssistantStore {
     private val TOKEN = stringPreferencesKey("token")
     private val BED_ENTITY = stringPreferencesKey("bed_entity_id")
     private val EMPTY_SECONDS = intPreferencesKey("required_empty_seconds")
+    private fun priorityKey(alarmId: Long) = stringPreferencesKey("priority_$alarmId")
 
     fun settings(context: Context): Flow<HomeAssistantSettings> =
         context.applicationContext.homeAssistantDataStore.data.map { it.toSettings() }
@@ -84,6 +97,20 @@ object HomeAssistantStore {
                 HomeAssistantSettings.MIN_EMPTY_SECONDS,
                 HomeAssistantSettings.MAX_EMPTY_SECONDS
             )
+        }
+    }
+
+    suspend fun priority(context: Context, alarmId: Long): WakePriority? {
+        if (alarmId <= 0L) return null
+        val prefs = context.applicationContext.homeAssistantDataStore.data.first()
+        return WakePriority.fromWireName(prefs[priorityKey(alarmId)])
+    }
+
+    suspend fun setPriority(context: Context, alarmId: Long, priority: WakePriority?) {
+        if (alarmId <= 0L) return
+        context.applicationContext.homeAssistantDataStore.edit { prefs ->
+            if (priority == null) prefs.remove(priorityKey(alarmId))
+            else prefs[priorityKey(alarmId)] = priority.wireName
         }
     }
 

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmedit
 
 import android.Manifest
@@ -597,6 +598,11 @@ fun AlarmEditScreen(
                 state = editorScrollState,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+            wakePrioritySection(
+                editorPage = editorPage,
+                state = state,
+                onSelect = viewModel::applyWakePriority
+            )
             when (editorPage) {
                 AlarmEditorPage.OVERVIEW -> alarmEditOverviewSections(
                     editorPage = editorPage,

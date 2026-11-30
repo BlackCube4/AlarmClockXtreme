@@ -17,6 +17,17 @@
     <string name="bc4_bed_exit_fallback_unreachable">The bed sensor could not be read, so this step became a math problem.</string>
     <string name="bc4_bed_exit_fallback_misconfigured">Home Assistant rejected the token or does not know the bed sensor, so this step became a math problem.</string>
 
+    <!-- Wake priority in the alarm editor -->
+    <string name="bc4_priority_title">Wake priority</string>
+    <string name="bc4_priority_description">Sets volume, snooze and dismiss steps in one go, and tells Home Assistant how hard to wake you. You can still change each setting afterwards.</string>
+    <string name="bc4_priority_nice">Would be nice</string>
+    <string name="bc4_priority_should">Should</string>
+    <string name="bc4_priority_must">Must</string>
+    <string name="bc4_priority_nice_summary">A normal alarm. Home Assistant opens lights and blinds if you are in bed. Volume keys work as usual.</string>
+    <string name="bc4_priority_should_summary">Plus a dismiss step: the saved barcode, else a math problem. 2 snoozes. The volume can only go down to half.</string>
+    <string name="bc4_priority_must_summary">Only stops once you have left the bed. No snooze, full volume on the phone speaker, the volume cannot be changed, headphone keys do nothing. Back in bed within 30 minutes, or the alarm timed out while you were still lying there: it rings again. Home Assistant adds announcements.</string>
+    <string name="bc4_priority_must_no_ha">Set up Home Assistant in Settings so a must alarm also checks that you left the bed.</string>
+
     <!-- Settings -->
     <string name="bc4_ha_title">Home Assistant bed sensor</string>
     <string name="bc4_ha_description">Lets the "Leave the bed" step read your bed sensor. The token stays on this phone and is not part of backups.</string>

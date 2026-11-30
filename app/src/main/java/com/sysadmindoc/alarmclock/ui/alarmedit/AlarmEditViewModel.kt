@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmedit
 
 import android.content.Context
@@ -31,6 +32,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
+import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
 
 data class AlarmEditUiState(
     val hour: Int = 9,
@@ -134,6 +137,8 @@ data class AlarmEditUiState(
     val skipCalendarTag: String = "",
     val challengeRepeatCount: Int = 1,
     val snoozeEnabled: Boolean = true,
+    // BlackCube4: "", "nice", "should" or "must"; stored in HomeAssistantStore, not the alarm table.
+    val wakePriority: String = "",
     val forecastDates: List<ForecastEntry> = emptyList(),
     val hasUnsavedChanges: Boolean = false
 )
@@ -278,7 +283,8 @@ class AlarmEditViewModel @Inject constructor(
                         fixedTimezoneId = alarm.fixedTimezoneId,
                         skipCalendarTag = alarm.skipCalendarTag,
                         challengeRepeatCount = alarm.challengeRepeatCount,
-                        snoozeEnabled = alarm.snoozeEnabled
+                        snoozeEnabled = alarm.snoozeEnabled,
+                        wakePriority = HomeAssistantStore.priority(context, alarmId)?.wireName ?: "",
                     )
                     loadedDraft = _uiState.value
                 } else {
@@ -664,6 +670,11 @@ class AlarmEditViewModel @Inject constructor(
         }
     )
 
+    // BlackCube4: a priority is a preset over existing fields, see WakePriorityPresets.kt.
+    fun applyWakePriority(priority: WakePriority?, bedExitAvailable: Boolean) {
+        _uiState.value = _uiState.value.withWakePriority(priority, bedExitAvailable)
+    }
+
     fun save(onComplete: () -> Unit) {
         // Re-entrancy guard: a fast double-tap on the Save button would otherwise
         // create two alarm rows. The state flag still updates, but races against
@@ -787,6 +798,11 @@ class AlarmEditViewModel @Inject constructor(
                 val savedId = repository.save(alarm)
                 val savedAlarm = alarm.copy(
                     id = if (s.isEditing) alarmId else savedId
+                )
+                HomeAssistantStore.setPriority(
+                    context,
+                    savedAlarm.id,
+                    WakePriority.fromWireName(s.wakePriority)
                 )
                 if (savedAlarm.isEnabled) {
                     scheduler.schedule(savedAlarm)

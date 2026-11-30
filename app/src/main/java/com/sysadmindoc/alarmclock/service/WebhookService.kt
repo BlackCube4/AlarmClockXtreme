@@ -1,5 +1,8 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
+import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
 import android.content.Context
 import com.sysadmindoc.alarmclock.data.preferences.PreferencesManager
 import com.sysadmindoc.alarmclock.util.LocalNetworkPermission
@@ -173,7 +176,13 @@ class WebhookService @Inject constructor(
                 scheduledForMillis = scheduledForMillis,
                 fireId = fireId,
                 occurredAtMillis = occurredAtMillis,
-                eventId = eventId
+                eventId = eventId,
+                // BlackCube4: lets Home Assistant pick nice/should/must per alarm.
+                // An alarm without a stored priority is a plain one, i.e. nice.
+                priority = (
+                    HomeAssistantStore.priority(context, alarmId)
+                        ?: WakePriority.NICE.takeIf { alarmId > 0L }
+                    )?.wireName
             )
             val requestBuilder = Request.Builder()
                 .url(settings.webhookUrl)
@@ -353,7 +362,8 @@ class WebhookService @Inject constructor(
             scheduledForMillis: Long?,
             fireId: String?,
             occurredAtMillis: Long = System.currentTimeMillis(),
-            eventId: String = UUID.randomUUID().toString()
+            eventId: String = UUID.randomUUID().toString(),
+            priority: String? = null
         ): String {
             val payload = linkedMapOf<String, Any?>(
                 "schemaVersion" to PAYLOAD_SCHEMA_VERSION,
@@ -370,6 +380,9 @@ class WebhookService @Inject constructor(
                 }
                 if (!fireId.isNullOrBlank()) {
                     put("fireId", fireId)
+                }
+                if (!priority.isNullOrBlank()) {
+                    put("priority", priority)
                 }
             }
             return payloadJsonAdapter.toJson(payload)
