@@ -1,7 +1,15 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -34,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -176,6 +185,32 @@ internal fun NavController.navigateToTab(route: String) {
         restoreState = route != Screen.AlarmList.route
     }
 }
+
+private fun tabIndex(entry: NavBackStackEntry): Int =
+    bottomNavItems.indexOfFirst { it.screen.route == entry.destination.route }
+
+/** 1 when moving right in the tab bar, -1 when moving left, null when it is not a tab switch. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabDirection(): Int? {
+    val from = tabIndex(initialState)
+    val to = tabIndex(targetState)
+    if (from < 0 || to < 0 || from == to) return null
+    return if (to > from) 1 else -1
+}
+
+// Shared-axis pattern: the old tab is gone after 90 ms, then the new one fades
+// in, so the two never lie on top of each other. Fixed tweens instead of the
+// default springs keep every switch the same length.
+private const val TAB_SLIDE_MILLIS = 300
+private const val TAB_FADE_OUT_MILLIS = 90
+private const val TAB_FADE_IN_MILLIS = 210
+
+private fun tabEnter(direction: Int): EnterTransition =
+    slideInHorizontally(tween(TAB_SLIDE_MILLIS, easing = FastOutSlowInEasing)) { direction * it / 10 } +
+        fadeIn(tween(TAB_FADE_IN_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
+
+private fun tabExit(direction: Int): ExitTransition =
+    slideOutHorizontally(tween(TAB_SLIDE_MILLIS, easing = FastOutSlowInEasing)) { -direction * it / 10 } +
+        fadeOut(tween(TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
 
 private const val ONBOARDING_VERSION = 1
 private const val ONBOARDING_DONE_KEY = "onboarding_complete_v$ONBOARDING_VERSION"
@@ -428,17 +463,27 @@ private fun AppNavHost(
         navController = navController,
         startDestination = startDest,
         modifier = modifier,
+        // BlackCube4: tab switches slide in the direction of the tab bar.
+        // Before, the direction came from push vs. pop, and Alarms is the base
+        // of the back stack, so every switch to Alarms slid in from the left,
+        // even coming from Today, which sits left of it.
         enterTransition = {
-            slideInHorizontally(initialOffsetX = { it / 4 }) + fadeIn()
+            tabDirection()?.let { tabEnter(it) }
+                ?: (slideInHorizontally(initialOffsetX = { it / 4 }) + fadeIn())
         },
         exitTransition = {
-            slideOutHorizontally(targetOffsetX = { -it / 6 }) + fadeOut(targetAlpha = 0.72f)
+            tabDirection()?.let { tabExit(it) }
+                ?: (slideOutHorizontally(targetOffsetX = { -it / 6 }) + fadeOut(targetAlpha = 0.72f))
         },
         popEnterTransition = {
-            slideInHorizontally(initialOffsetX = { -it / 4 }) + fadeIn()
+            tabDirection()?.let { tabEnter(it) }
+                ?: (slideInHorizontally(initialOffsetX = { -it / 4 }) + fadeIn())
         },
+        // The popped screen is drawn on top, so it has to fade out completely.
+        // At 72 % it lay over the screen below for the whole animation.
         popExitTransition = {
-            slideOutHorizontally(targetOffsetX = { it / 4 }) + fadeOut(targetAlpha = 0.72f)
+            tabDirection()?.let { tabExit(it) }
+                ?: (slideOutHorizontally(targetOffsetX = { it / 4 }) + fadeOut())
         }
     ) {
         composable(Screen.Onboarding.route) {
