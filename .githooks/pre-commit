@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 BlackCube4
+#
+# Keeps the license notices in this fork up to date on every commit:
+# - Files that come from upstream AlarmClockXtreme (Apache-2.0) and are
+#   changed get a one-line "Modified by BlackCube4" notice (Apache-2.0 §4b).
+# - New files get an MIT header.
+# Files in formats without comments (json, images, lockfiles) are skipped.
+
+set -euo pipefail
+
+AUTHOR="BlackCube4"
+MODIFIED_MARK="Modified by ${AUTHOR}"
+UPSTREAM_REF="refs/remotes/upstream/main"
+YEAR="$(date +%Y)"
+
+if ! git rev-parse --verify -q "$UPSTREAM_REF" >/dev/null; then
+    echo "pre-commit: $UPSTREAM_REF not found, skipping license notices." >&2
+    exit 0
+fi
+
+# Prints "prefix suffix" for the comment style of a path, or nothing if unknown.
+comment_style() {
+    case "$1" in
+        *.kt|*.kts|*.java|*.gradle) echo "// " ;;
+        *.xml|*.html|*.md)          echo "<!-- | -->" ;;
+        *.pro|*.properties|*.yml|*.yaml|*.toml|*.sh|*.py|*.ps1|*.template|.gitignore|.gitattributes|*/.gitignore)
+                                    echo "# " ;;
+        *) ;;
+    esac
+}
+
+# Inserts the given lines at the top of a file, after a shebang,
+# an XML declaration or an HTML doctype if present.
+insert_header() {
+    local file="$1" header="$2" first skip=0
+    first="$(head -n 1 "$file" 2>/dev/null || true)"
+    case "$first" in
+        '#!'*|'<?xml'*|'<!DOCTYPE'*|'<!doctype'*) skip=1 ;;
+    esac
+    local tmp
+    tmp="$(mktemp)"
+    {
+        if [ "$skip" -eq 1 ]; then head -n 1 "$file"; fi
+        printf '%s\n' "$header"
+        tail -n +"$((skip + 1))" "$file"
+    } > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+make_line() {
+    local style="$1" text="$2"
+    if [[ "$style" == *"|"* ]]; then
+        printf '%s%s%s' "${style%%|*}" "$text" "${style#*|}"
+    else
+        printf '%s%s' "$style" "$text"
+    fi
+}
+
+status=0
+while IFS=$'\t' read -r kind path rest; do
+    # Renames and copies report the new path last.
+    case "$kind" in R*|C*) path="$rest" ;; esac
+    case "$kind" in A*|M*|R*|C*) ;; *) continue ;; esac
+
+    style="$(comment_style "$path")"
+    [ -n "$style" ] || continue
+    [ -f "$path" ] || continue
+
+    from_upstream=0
+    if git cat-file -e "${UPSTREAM_REF}:${path}" 2>/dev/null; then
+        from_upstream=1
+    fi
+
+    if [ "$from_upstream" -eq 1 ]; then
+        head -n 15 "$path" | grep -qF "$MODIFIED_MARK" && continue
+        header="$(make_line "$style" "${MODIFIED_MARK}, ${YEAR}")"
+    else
+        head -n 15 "$path" | grep -qF "SPDX-License-Identifier" && continue
+        header="$(make_line "$style" "SPDX-License-Identifier: MIT")"$'\n'"$(make_line "$style" "Copyright (c) ${YEAR} ${AUTHOR}")"
+    fi
+
+    # Editing a partly staged file would sweep unstaged changes into the commit.
+    if ! git diff --quiet -- "$path"; then
+        echo "pre-commit: $path has unstaged changes. Stage or stash them, then commit again." >&2
+        status=1
+        continue
+    fi
+
+    insert_header "$path" "$header"
+    git add -- "$path"
+    echo "pre-commit: added license notice to $path"
+done < <(git diff --cached --name-status -M)
+
+exit "$status"
