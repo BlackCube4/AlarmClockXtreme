@@ -13,7 +13,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -244,6 +244,9 @@ fun AlarmListScreen(
     val listState = rememberLazyListState()
     var draggingAlarmId by remember { mutableStateOf<Long?>(null) }
     var dragOffsetPx by remember { mutableStateOf(0f) }
+    // BlackCube4: the order shown while dragging. Moves happen here and are saved
+    // once on release, so the list no longer waits for the database mid-drag.
+    var dragOrder by remember { mutableStateOf<List<Long>?>(null) }
     var selectedAlarmId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Read here: the snackbar itself is shown from a coroutine.
     val savedToneTemplate = stringResource(R.string.alarmlist_saved_tone)
@@ -335,6 +338,16 @@ fun AlarmListScreen(
     }
     val visibleAlarmIds = filteredAlarms.map { it.id }
     val currentVisibleAlarmIds by rememberUpdatedState(visibleAlarmIds)
+    val shownAlarms = dragOrder?.let { order ->
+        val rank = order.withIndex().associate { (index, id) -> id to index }
+        filteredAlarms.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
+    } ?: filteredAlarms
+    // Drop the local order once the saved order has arrived.
+    LaunchedEffect(visibleAlarmIds, draggingAlarmId) {
+        if (draggingAlarmId == null && dragOrder != null && visibleAlarmIds == dragOrder) {
+            dragOrder = null
+        }
+    }
     val canReorderAlarms = !state.isSelectionMode && filteredAlarms.size > 1
 
     Scaffold(
@@ -530,24 +543,12 @@ fun AlarmListScreen(
                                 )
                             }
                         }
-                        items(filteredAlarms, key = { it.id }) { alarm ->
+                        items(shownAlarms, key = { it.id }) { alarm ->
                             val isDragging = draggingAlarmId == alarm.id
-                            Row(
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .graphicsLayer {
-                                        translationY = if (isDragging) dragOffsetPx else 0f
-                                        alpha = if (isDragging) 0.94f else 1f
-                                        scaleX = if (isDragging) 1.01f else 1f
-                                        scaleY = if (isDragging) 1.01f else 1f
-                                    }
-                                    .zIndex(if (isDragging) 1f else 0f)
-                                    .animateItem(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (canReorderAlarms) {
+                            val dragHandle: (@Composable () -> Unit)? = if (canReorderAlarms) {
+                                {
                                     AlarmReorderHandle(
-                                        enabled = canReorderAlarms,
+                                        enabled = true,
                                         alarmLabel = alarm.label.ifBlank { formatAlarmTime(alarm, state.is24HourFormat) },
                                         // v1.13.15: TalkBack-reachable reorder — same persistence path as drag.
                                         onMoveUp = {
@@ -578,51 +579,78 @@ fun AlarmListScreen(
                                                 false
                                             }
                                         },
-                                        modifier = Modifier.pointerInput(canReorderAlarms, alarm.id) {
-                                            if (canReorderAlarms) {
-                                                detectDragGesturesAfterLongPress(
-                                                    onDragStart = {
-                                                        draggingAlarmId = alarm.id
-                                                        dragOffsetPx = 0f
-                                                    },
-                                                    onDragEnd = {
-                                                        draggingAlarmId = null
-                                                        dragOffsetPx = 0f
-                                                    },
-                                                    onDragCancel = {
-                                                        draggingAlarmId = null
-                                                        dragOffsetPx = 0f
-                                                    },
-                                                    onDrag = { change, dragAmount ->
-                                                        change.consume()
-                                                        dragOffsetPx += dragAmount.y
-                                                        val draggedInfo = listState.layoutInfo.visibleItemsInfo
-                                                            .firstOrNull { it.key == alarm.id }
-                                                        val targetInfo = draggedInfo?.let { dragged ->
-                                                            val draggedCenter = dragged.offset + (dragged.size / 2) + dragOffsetPx
-                                                            listState.layoutInfo.visibleItemsInfo.firstOrNull { candidate ->
-                                                                candidate.key is Long &&
-                                                                    candidate.key != alarm.id &&
-                                                                    draggedCenter >= candidate.offset &&
-                                                                    draggedCenter <= candidate.offset + candidate.size
-                                                            }
-                                                        }
-                                                        val targetAlarmId = targetInfo?.key as? Long
-                                                        if (targetAlarmId != null) {
-                                                            viewModel.moveAlarm(
-                                                                movedAlarmId = alarm.id,
-                                                                targetAlarmId = targetAlarmId,
-                                                                visibleAlarmIds = currentVisibleAlarmIds
-                                                            )
-                                                            dragOffsetPx = 0f
-                                                        }
+                                        // Starts on touch, no long press: the handle is the only thing it does.
+                                        modifier = Modifier.pointerInput(alarm.id) {
+                                            detectVerticalDragGestures(
+                                                onDragStart = {
+                                                    dragOrder = dragOrder ?: currentVisibleAlarmIds
+                                                    draggingAlarmId = alarm.id
+                                                    dragOffsetPx = 0f
+                                                },
+                                                onDragEnd = {
+                                                    val order = dragOrder
+                                                    draggingAlarmId = null
+                                                    dragOffsetPx = 0f
+                                                    if (order != null && order != currentVisibleAlarmIds) {
+                                                        viewModel.saveManualOrder(order)
+                                                    } else {
+                                                        dragOrder = null
                                                     }
-                                                )
-                                            }
+                                                },
+                                                onDragCancel = {
+                                                    draggingAlarmId = null
+                                                    dragOffsetPx = 0f
+                                                    dragOrder = null
+                                                },
+                                                onVerticalDrag = { change, dragAmount ->
+                                                    change.consume()
+                                                    dragOffsetPx += dragAmount
+                                                    val items = listState.layoutInfo.visibleItemsInfo
+                                                    val dragged = items.firstOrNull { it.key == alarm.id }
+                                                        ?: return@detectVerticalDragGestures
+                                                    val draggedCenter = dragged.offset + dragged.size / 2 + dragOffsetPx
+                                                    val target = items.firstOrNull { candidate ->
+                                                        candidate.key is Long &&
+                                                            candidate.key != alarm.id &&
+                                                            draggedCenter >= candidate.offset &&
+                                                            draggedCenter <= candidate.offset + candidate.size
+                                                    } ?: return@detectVerticalDragGestures
+                                                    val order = dragOrder ?: return@detectVerticalDragGestures
+                                                    val targetId = target.key as Long
+                                                    val reordered = reorderAlarmIds(order, alarm.id, targetId)
+                                                    if (reordered == order) return@detectVerticalDragGestures
+                                                    // Keep the card under the finger: it is laid out at its
+                                                    // new slot next frame, so take that jump out of the offset.
+                                                    val newOffset = if (target.index > dragged.index) {
+                                                        target.offset + target.size - dragged.size
+                                                    } else {
+                                                        target.offset
+                                                    }
+                                                    dragOffsetPx -= (newOffset - dragged.offset)
+                                                    dragOrder = reordered
+                                                }
+                                            )
                                         }
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
                                 }
+                            } else {
+                                null
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .graphicsLayer {
+                                        translationY = if (isDragging) dragOffsetPx else 0f
+                                        alpha = if (isDragging) 0.94f else 1f
+                                        scaleX = if (isDragging) 1.01f else 1f
+                                        scaleY = if (isDragging) 1.01f else 1f
+                                    }
+                                    .zIndex(if (isDragging) 1f else 0f)
+                                    // The dragged card follows the finger; animating its slot change
+                                    // as well made it snap back and slide up again.
+                                    .then(if (isDragging) Modifier else Modifier.animateItem()),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Box(modifier = Modifier.weight(1f)) {
                                 val isSelected = alarm.id in state.selectedIds
                                 if (state.isSelectionMode) {
@@ -645,6 +673,7 @@ fun AlarmListScreen(
                                         AlarmCard(
                                             alarm = alarm,
                                             is24Hour = state.is24HourFormat,
+                                            dragHandle = dragHandle,
                                             suppressedByVacation = suppressedByVacation,
                                             calendarSkipTag = state.calendarSkips[alarm.id],
                                             pausedUntilMillis = state.pausedUntilMillis,
@@ -1202,17 +1231,11 @@ private fun AlarmReorderHandle(
     } else {
         stringResource(R.string.alarm_edit_disabled)
     }
+    // BlackCube4: slim and without a box, so the card keeps its width.
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                if (enabled) {
-                    SurfaceMedium
-                } else {
-                    SurfaceMedium.copy(alpha = 0.42f)
-                }
-            )
+            .width(24.dp)
+            .height(48.dp)
             .semantics {
                 contentDescription = dragHandleDescription
                 stateDescription = dragHandleState
@@ -1310,6 +1333,7 @@ private fun QuickAlarmRow(
 private fun AlarmCard(
     alarm: Alarm,
     is24Hour: Boolean,
+    dragHandle: (@Composable () -> Unit)? = null,
     suppressedByVacation: Boolean = false,
     calendarSkipTag: String? = null,
     pausedUntilMillis: Long = 0L,
@@ -1358,6 +1382,8 @@ private fun AlarmCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // BlackCube4: the handle sits inside the card instead of in a column beside it.
+                dragHandle?.invoke()
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)

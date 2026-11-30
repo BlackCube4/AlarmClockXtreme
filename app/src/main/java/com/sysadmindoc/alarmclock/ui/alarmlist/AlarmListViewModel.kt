@@ -237,6 +237,15 @@ class AlarmListViewModel @Inject constructor(
         }
     }
 
+    /** BlackCube4: saves the order a finished drag left on screen, in one write. */
+    fun saveManualOrder(orderedIds: List<Long>) {
+        _sortOrder.value = AlarmSortOrder.MANUAL
+        viewModelScope.launch {
+            repository.updateSortOrders(orderedIds)
+            emitFeedback(context.getString(R.string.bc4i_list_order_saved))
+        }
+    }
+
     fun moveAlarm(
         movedAlarmId: Long,
         targetAlarmId: Long,
