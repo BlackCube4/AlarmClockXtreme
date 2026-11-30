@@ -288,6 +288,9 @@ class AlarmService : Service() {
     private var spotifyForcedFullScreen = false
     @Volatile
     private var forceBuiltInSpeakerForFallback: Boolean = false
+    // BlackCube4: a must alarm always plays on the phone speaker, so headphones cannot swallow it.
+    @Volatile
+    private var forceBuiltInSpeakerForPriority: Boolean = false
     private var currentAlarmId: Long = -1
     // Written on the main thread, read by the ringing checks on IO.
     @Volatile
@@ -580,6 +583,8 @@ class AlarmService : Service() {
         }
 
         val settings = preferencesManager.getCurrentSettings()
+        forceBuiltInSpeakerForPriority =
+            HomeAssistantStore.priority(this, alarmId) == WakePriority.MUST
         OnCallDndOverride.begin(this, settings.onCallModeEnabled)
 
         // v1.5.4: startForeground() was already called synchronously in
@@ -1652,6 +1657,7 @@ class AlarmService : Service() {
      */
     private fun forcedSpeakerDevice(): android.media.AudioDeviceInfo? {
         val usePhoneSpeakers = forceBuiltInSpeakerForFallback ||
+            forceBuiltInSpeakerForPriority ||
             preferencesManager.getCachedSettings().usePhoneSpeakers
         if (!usePhoneSpeakers) return null
         val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return null
@@ -2688,6 +2694,7 @@ class AlarmService : Service() {
         unregisterCallObserver()
         callMutedAudio = false
         forceBuiltInSpeakerForFallback = false
+        forceBuiltInSpeakerForPriority = false
         challengeAudioDuckingActive = false
         challengeAudioDuckPercent = 35
         playbackRampGain = 1f
