@@ -101,7 +101,10 @@ only a reinstall.
   `bc4_widget_clock_weather.xml` and `bc4_widget_clock_compact.xml`, weather icons `bc4_ic_weather_*`. Weather comes from `WeatherRepository` with the location and unit the app last used
   (`lastKnownLatitude`, else the phone's last known location), cache first, network at most every 15 min. Redraws every
   minute through a non-waking RTC alarm (`ClockWidgets.ACTION_TICK`), every 30 min by the system and via `WidgetUpdater`.
-  Bedtime line: the Bedtime reminder time if enabled, else next alarm minus sleep goal.
+  Countdown line: only the duration, the moon or alarm icon says what it counts to (the full sentence is the
+  content description). Until bedtime (Bedtime reminder time if enabled, else next alarm minus sleep goal), then until the
+  alarm. The one-row widget hides the big time below 230 dp width (`OPTION_APPWIDGET_MIN_WIDTH`, redrawn in
+  `onAppWidgetOptionsChanged`).
 - New code: `data/extras/AlarmExtrasStore.kt`, `ui/alarmedit/HeadphonesOnlySection.kt`, `integration/homeassistant/` (store, REST client, `BedExitTracker`), `ui/alarmedit/WakePriority*.kt`,
   `ui/alarmfiring/challenges/BedExitChallengeView.kt`, `ui/settings/HomeAssistantSection.kt`, `res/values/strings_blackcube4.xml`.
 - Polling: `GET /api/states/<entity>` every 2 s, 5 s connect/read timeout, no redirects. `on` = occupied, `off` = empty, anything else = unknown.

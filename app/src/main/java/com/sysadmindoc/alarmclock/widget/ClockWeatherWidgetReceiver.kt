@@ -57,12 +57,20 @@ class ClockWeatherWidgetReceiver : AppWidgetProvider() {
         ClockWidgets.requestUpdate(context, goAsync())
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) {
+        ClockWidgets.requestUpdate(context, goAsync())
+    }
+
     override fun onDisabled(context: Context) = ClockWidgets.requestUpdate(context, goAsync())
 }
 
 /** One row, 4x1: time on the left, weather and date, next alarm and bedtime on the right. */
 class ClockCompactWidgetReceiver : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ClockWidgets.requestUpdate(context, goAsync())
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) {
         ClockWidgets.requestUpdate(context, goAsync())
     }
 
@@ -74,9 +82,11 @@ internal data class ClockWidgetData(
     val temperature: String?,
     val weatherDescription: String,
     @DrawableRes val weatherIcon: Int,
-    /** One line: time left until bedtime, after bedtime the time left until the alarm. */
+    /** Time left until bedtime, after bedtime until the alarm; the icon says which. */
     val countdown: String?,
-    @DrawableRes val countdownIcon: Int
+    @DrawableRes val countdownIcon: Int,
+    /** The same as a sentence, for TalkBack. */
+    val countdownDescription: String?
 )
 
 internal object ClockWidgets {
@@ -93,6 +103,7 @@ internal object ClockWidgets {
     private const val TAG = "ClockWidgets"
     private const val FETCH_TIMEOUT_MILLIS = 8_000L
     private const val FETCH_RETRY_MILLIS = 15 * 60_000L
+    private const val COMPACT_TIME_MIN_WIDTH_DP = 230
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -126,7 +137,11 @@ internal object ClockWidgets {
                 }
                 val data = load(appContext)
                 placed.forEach { (ids, build) ->
-                    ids.forEach { id -> manager.updateAppWidget(id, build(appContext, data)) }
+                    ids.forEach { id ->
+                        // Portrait width in dp; 0 when the launcher does not say.
+                        val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                        manager.updateAppWidget(id, build(appContext, data, widthDp))
+                    }
                 }
                 scheduleTick(appContext)
             } catch (e: Exception) {
@@ -174,24 +189,25 @@ internal object ClockWidgets {
             ?.nextTriggerTime
             ?.takeIf { it > System.currentTimeMillis() }
         val bedtimeLeft = millisUntilBedtime(settings, alarmTrigger)
-        val (countdown, countdownIcon) = when {
+        // Only the duration is shown, the moon or alarm icon says what it counts down to.
+        val (left, countdownIcon, sentence) = when {
             bedtimeLeft != null && bedtimeLeft > 0 ->
-                context.getString(R.string.bc4_widget_bed_in, duration(context, bedtimeLeft)) to R.drawable.bc4_ic_widget_bed
+                Triple(duration(context, bedtimeLeft), R.drawable.bc4_ic_widget_bed, R.string.bc4_widget_bed_in)
             alarmTrigger != null ->
-                context.getString(R.string.bc4_widget_alarm_in, duration(context, alarmTrigger - System.currentTimeMillis())) to
-                    R.drawable.bc4_ic_widget_alarm
-            else -> null to 0
+                Triple(duration(context, alarmTrigger - System.currentTimeMillis()), R.drawable.bc4_ic_widget_alarm, R.string.bc4_widget_alarm_in)
+            else -> Triple(null, 0, 0)
         }
         return ClockWidgetData(
             temperature = weather?.current?.temperature?.let { "${it.roundToInt()}°" },
             weatherDescription = code?.let { context.getString(WeatherCodes.describeRes(it)) }.orEmpty(),
             weatherIcon = iconFor(code),
-            countdown = countdown,
-            countdownIcon = countdownIcon
+            countdown = left,
+            countdownIcon = countdownIcon,
+            countdownDescription = left?.let { context.getString(sentence, it) }
         )
     }
 
-    fun bigViews(context: Context, data: ClockWidgetData): RemoteViews {
+    fun bigViews(context: Context, data: ClockWidgetData, widthDp: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.bc4_widget_clock_weather)
         setDateFormat(context, views, R.id.bc4_clock_date, "EEEEdMMMM")
         if (data.temperature != null) {
@@ -204,13 +220,17 @@ internal object ClockWidgets {
             views.setTextViewText(R.id.bc4_clock_weather, context.getString(R.string.bc4_widget_weather_no_location))
             views.setTextViewCompoundDrawablesRelative(R.id.bc4_clock_weather, 0, 0, 0, 0)
         }
-        setLine(views, R.id.bc4_clock_countdown, data.countdown, data.countdownIcon)
+        setLine(views, R.id.bc4_clock_countdown, data.countdown, data.countdownIcon, data.countdownDescription)
         views.setOnClickPendingIntent(R.id.bc4_clock_root, openApp(context))
         return views
     }
 
-    fun compactViews(context: Context, data: ClockWidgetData): RemoteViews {
+    fun compactViews(context: Context, data: ClockWidgetData, widthDp: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.bc4_widget_clock_compact)
+        // Narrower than about three cells: drop the big time, the status bar shows it anyway.
+        val showTime = widthDp == 0 || widthDp >= COMPACT_TIME_MIN_WIDTH_DP
+        views.setViewVisibility(R.id.bc4_compact_time, if (showTime) View.VISIBLE else View.GONE)
+        views.setInt(R.id.bc4_compact_info, "setGravity", if (showTime) android.view.Gravity.END else android.view.Gravity.CENTER)
         setDateFormat(context, views, R.id.bc4_compact_date, "MMMdEEE")
         if (data.temperature != null) {
             views.setViewVisibility(R.id.bc4_compact_weather_row, View.VISIBLE)
@@ -220,7 +240,7 @@ internal object ClockWidgets {
         } else {
             views.setViewVisibility(R.id.bc4_compact_weather_row, View.GONE)
         }
-        setLine(views, R.id.bc4_compact_countdown, data.countdown, data.countdownIcon)
+        setLine(views, R.id.bc4_compact_countdown, data.countdown, data.countdownIcon, data.countdownDescription)
         views.setOnClickPendingIntent(R.id.bc4_compact_root, openApp(context))
         return views
     }
@@ -231,7 +251,7 @@ internal object ClockWidgets {
         views.setCharSequence(id, "setFormat24Hour", pattern)
     }
 
-    private fun setLine(views: RemoteViews, id: Int, text: String?, @DrawableRes icon: Int) {
+    private fun setLine(views: RemoteViews, id: Int, text: String?, @DrawableRes icon: Int, description: String?) {
         if (text == null) {
             views.setViewVisibility(id, View.GONE)
             return
@@ -239,6 +259,7 @@ internal object ClockWidgets {
         views.setViewVisibility(id, View.VISIBLE)
         views.setTextViewText(id, text)
         views.setTextViewCompoundDrawablesRelative(id, icon, 0, 0, 0)
+        views.setContentDescription(id, description)
     }
 
     private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
