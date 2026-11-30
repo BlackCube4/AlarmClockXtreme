@@ -1491,6 +1491,7 @@ private val AppLanguageOption.labelRes: Int
         AppLanguageOption.SYSTEM_DEFAULT -> R.string.settings_language_system_default
         AppLanguageOption.ENGLISH -> R.string.settings_language_english
         AppLanguageOption.JAPANESE -> R.string.settings_language_japanese
+        AppLanguageOption.GERMAN -> R.string.settings_language_german
     }
 
 @Composable

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.util
 
 import org.junit.Assert.assertEquals
@@ -25,6 +26,14 @@ class AppLanguageManagerTest {
         assertEquals(
             AppLanguageOption.JAPANESE,
             AppLanguageManager.optionForLanguageTags("ja-JP")
+        )
+    }
+
+    @Test
+    fun germanLanguageTagsSelectGerman() {
+        assertEquals(
+            AppLanguageOption.GERMAN,
+            AppLanguageManager.optionForLanguageTags("de-DE")
         )
     }
 

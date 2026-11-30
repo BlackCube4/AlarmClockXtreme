@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.util
 
 import android.app.LocaleManager
@@ -9,7 +10,8 @@ import androidx.annotation.RequiresApi
 internal enum class AppLanguageOption(val languageTag: String?) {
     SYSTEM_DEFAULT(null),
     ENGLISH("en"),
-    JAPANESE("ja")
+    JAPANESE("ja"),
+    GERMAN("de")
 }
 
 internal object AppLanguageManager {
