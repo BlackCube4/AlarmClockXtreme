@@ -770,6 +770,7 @@ class AlarmService : Service() {
                 currentAlarmId = -1
                 activeAlarm.set(null)
                 outcomes.finishOccurrence(testRun, alarmId, currentScheduledAt, currentWakeConfirmRefireCount > 0)
+                endHeadphonesOnlyOption(alarmId, testRun)
                 stopAlarmPlayback()
                 if (isForeground.compareAndSet(true, false)) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
@@ -2126,6 +2127,7 @@ class AlarmService : Service() {
                 currentAlarmId = -1
                 activeAlarm.set(null)
                 outcomes.finishOccurrence(testRun, alarmId, currentScheduledAt, currentWakeConfirmRefireCount > 0)
+                endHeadphonesOnlyOption(alarmId, testRun)
                 webhookEvent = WebhookEvent.AlarmDismissed
             } else {
                 currentSnoozeCount = nextSnoozeCount
@@ -2298,6 +2300,7 @@ class AlarmService : Service() {
             activeAlarm.set(null)
         }
         outcomes.finishOccurrence(testRun, alarmId, currentScheduledAt, currentWakeConfirmRefireCount > 0)
+        endHeadphonesOnlyOption(alarmId, testRun)
         outcomes.publishIdle(testRun, alarmId)
         if (isForeground.compareAndSet(true, false)) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -2814,6 +2817,18 @@ class AlarmService : Service() {
         } else if (!onCall && callMutedAudio) {
             callMutedAudio = false
             applyPlaybackGain()
+        }
+    }
+
+    /**
+     * BlackCube4: "headphones only" lasts for one alarm. Once it is dismissed or rang out
+     * (snoozes keep it), the option turns off, so it cannot be forgotten on a regular alarm.
+     * A "Test now" run leaves it alone.
+     */
+    private fun endHeadphonesOnlyOption(alarmId: Long, testRun: Boolean) {
+        if (testRun || alarmId <= 0L) return
+        serviceScope.launch(NonCancellable) {
+            AlarmExtrasStore.setHeadphonesOnly(this@AlarmService, alarmId, false)
         }
     }
 
