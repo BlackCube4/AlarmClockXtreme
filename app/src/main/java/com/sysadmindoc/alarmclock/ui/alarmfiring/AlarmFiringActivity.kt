@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.alarmfiring
 
 import android.Manifest
@@ -724,6 +725,10 @@ class AlarmFiringActivity : ComponentActivity() {
     // through to the system's volume control.
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val action = viewModel.uiState.value.alarm?.hardwareButtonAction ?: "NONE"
+        // BlackCube4: should and must alarms limit turning the volume down (see RingVolumeGuard).
+        if (action == "NONE" && AlarmService.activeVolumeGuard.get()?.blocksKey(keyCode) == true) {
+            return true
+        }
         if (action == "NONE" || (event?.repeatCount ?: 0) > 0) {
             return super.onKeyDown(keyCode, event)
         }

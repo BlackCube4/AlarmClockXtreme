@@ -90,6 +90,9 @@ class AlarmService : Service() {
         const val ACTION_START_ALARM = "com.sysadmindoc.alarmclock.START_ALARM"
         // BlackCube4: lowest media volume a "headphones only" ring uses, as a share of the maximum.
         const val HEADPHONES_MIN_MEDIA_VOLUME_FRACTION = 0.4
+        // Hidden system broadcast, sent by AudioService on every stream volume change.
+        private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
+        private const val VOLUME_GUARD_POLL_MILLIS = 1_000L
         const val ACTION_SNOOZE = "com.sysadmindoc.alarmclock.SNOOZE"
         const val ACTION_DISMISS = "com.sysadmindoc.alarmclock.DISMISS"
         const val ACTION_SET_CHALLENGE_DUCKING =
@@ -201,6 +204,9 @@ class AlarmService : Service() {
 
         internal val activeAlarmId: Long get() = activeAlarm.get()?.alarmId ?: -1L
 
+        /** BlackCube4: the volume guard of the ring in progress, read by the ringing screen. */
+        internal val activeVolumeGuard = AtomicReference<RingVolumeGuard?>(null)
+
         /**
          * The ringing screen calls this as it closes on a snooze or dismiss. The
          * service clears the snapshot too, but only after a database read, and
@@ -294,6 +300,11 @@ class AlarmService : Service() {
     // BlackCube4: a must alarm always plays on the phone speaker, so headphones cannot swallow it.
     @Volatile
     private var forceBuiltInSpeakerForPriority: Boolean = false
+    // BlackCube4: wake priority of the ring in progress; should and must limit turning it down.
+    @Volatile
+    private var ringPriority: WakePriority = WakePriority.NICE
+    private var volumeGuardReceiver: android.content.BroadcastReceiver? = null
+    private var volumeGuardJob: Job? = null
     // BlackCube4: "headphones only" plays as media to the headphones. Without headphones, or once
     // they disconnect mid-ring, the audio stays muted and only vibration is left.
     @Volatile
@@ -594,8 +605,8 @@ class AlarmService : Service() {
         }
 
         val settings = preferencesManager.getCurrentSettings()
-        forceBuiltInSpeakerForPriority =
-            HomeAssistantStore.priority(this, alarmId) == WakePriority.MUST
+        ringPriority = HomeAssistantStore.priority(this, alarmId) ?: WakePriority.NICE
+        forceBuiltInSpeakerForPriority = ringPriority == WakePriority.MUST
         headphonesOnlyRing = AlarmExtrasStore.headphonesOnly(this, alarmId)
         headphonesLost = false
         OnCallDndOverride.begin(this, settings.onCallModeEnabled)
@@ -793,7 +804,7 @@ class AlarmService : Service() {
                 val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
                 backupSoundOriginalAlarmVolume = backupSoundOriginalAlarmVolume
                     ?: audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
-                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, maxVol, 0)
+                setOwnAlarmStreamVolume(audioManager, maxVol)
                 recordIncident(
                     type = AlarmIncidentEvent.TYPE_AUDIO,
                     status = AlarmIncidentEvent.STATUS_SUCCEEDED,
@@ -1122,6 +1133,8 @@ class AlarmService : Service() {
             updateAlarmMediaSessionState(PlaybackState.STATE_PLAYING)
             return
         }
+
+        startVolumeGuard()
 
         // v1.11.2 (roadmap N2): Watch for in-progress / incoming calls so the
         // alarm audio can step out of the way without tearing down the rest
@@ -1588,10 +1601,9 @@ class AlarmService : Service() {
             runCatching {
                 backupSoundOriginalAlarmVolume = backupSoundOriginalAlarmVolume
                     ?: audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
-                audioManager.setStreamVolume(
-                    AudioManager.STREAM_ALARM,
-                    audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM),
-                    0
+                setOwnAlarmStreamVolume(
+                    audioManager,
+                    audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
                 )
             }.onFailure { error ->
                 recordIncidentAsync(
@@ -1711,7 +1723,7 @@ class AlarmService : Service() {
         val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
         val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         val targetVol = (maxVol * alarm.volume / 100f).toInt().coerceIn(1, maxVol)
-        audioManager.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0)
+        setOwnAlarmStreamVolume(audioManager, targetVol)
     }
 
     private fun startMediaPlayerAudioInternal(alarm: Alarm) {
@@ -1745,7 +1757,7 @@ class AlarmService : Service() {
                             val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
                             val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
                             val targetVol = (maxVol * alarm.volume / 100f).toInt().coerceIn(1, maxVol)
-                            audioManager.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0)
+                            setOwnAlarmStreamVolume(audioManager, targetVol)
                         }
                         // v1.11.2: if a call landed during prepareAsync, honour it.
                         playbackRampGain = 1f
@@ -1843,7 +1855,7 @@ class AlarmService : Service() {
                     val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
                     val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
                     val targetVol = (maxVol * alarm.volume / 100f).toInt().coerceIn(1, maxVol)
-                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0)
+                    setOwnAlarmStreamVolume(audioManager, targetVol)
                 }
 
                 // For a fade-in we start at 0 so the first sample isn't the loud
@@ -2700,6 +2712,8 @@ class AlarmService : Service() {
     }
 
     private fun stopAlarmPlayback() {
+        // Before any restore below, so the guard does not undo it.
+        stopVolumeGuard()
         OnCallDndOverride.end(this)
         volumeJob?.cancel()
         volumeJob = null
@@ -2830,6 +2844,76 @@ class AlarmService : Service() {
         serviceScope.launch(NonCancellable) {
             AlarmExtrasStore.setHeadphonesOnly(this@AlarmService, alarmId, false)
         }
+    }
+
+    /** BlackCube4: every alarm volume change of the app itself, so the volume guard follows it. */
+    private fun setOwnAlarmStreamVolume(audioManager: AudioManager, index: Int) {
+        val guard = activeVolumeGuard.get()
+        if (guard != null && guard.stream == AudioManager.STREAM_ALARM) {
+            guard.setOwn(index)
+        } else {
+            audioManager.setStreamVolume(AudioManager.STREAM_ALARM, index, 0)
+        }
+    }
+
+    /**
+     * BlackCube4: keeps a should alarm at half volume or more and a must alarm at its
+     * full level while it rings. Covers the screen-off case, where the ringing screen
+     * never sees the volume keys: the system broadcast reacts at once, the poll catches
+     * any ROM that does not send it.
+     */
+    private fun startVolumeGuard() {
+        if (ringPriority == WakePriority.NICE || activeVolumeGuard.get() != null) return
+        val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return
+        val stream = if (headphonesOnlyRing) AudioManager.STREAM_MUSIC else AudioManager.STREAM_ALARM
+        val guard = RingVolumeGuard(
+            priority = ringPriority,
+            stream = stream,
+            volume = object : StreamVolumeAccess {
+                override fun get(stream: Int) = audioManager.getStreamVolume(stream)
+                override fun max(stream: Int) = audioManager.getStreamMaxVolume(stream)
+                override fun set(stream: Int, index: Int) = audioManager.setStreamVolume(stream, index, 0)
+            }
+        )
+        activeVolumeGuard.set(guard)
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: android.content.Intent?) {
+                enforceVolumeGuard(guard)
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            receiver,
+            android.content.IntentFilter(VOLUME_CHANGED_ACTION),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        volumeGuardReceiver = receiver
+        volumeGuardJob = serviceScope.launch {
+            while (true) {
+                delay(VOLUME_GUARD_POLL_MILLIS)
+                enforceVolumeGuard(guard)
+            }
+        }
+    }
+
+    private fun enforceVolumeGuard(guard: RingVolumeGuard) {
+        if (activeVolumeGuard.get() !== guard) return
+        if (guard.enforce()) {
+            recordIncidentAsync(
+                type = AlarmIncidentEvent.TYPE_AUDIO,
+                status = AlarmIncidentEvent.STATUS_SKIPPED,
+                reasonCode = "VOLUME_LOWERING_REVERTED_${guard.priority.name}",
+                source = "AlarmService"
+            )
+        }
+    }
+
+    private fun stopVolumeGuard() {
+        activeVolumeGuard.set(null)
+        volumeGuardJob?.cancel()
+        volumeGuardJob = null
+        volumeGuardReceiver?.let { runCatching { unregisterReceiver(it) } }
+        volumeGuardReceiver = null
     }
 
     /**
