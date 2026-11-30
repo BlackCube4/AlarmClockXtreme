@@ -1,5 +1,8 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.service
 
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
+import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.Notification
@@ -727,6 +730,22 @@ class AlarmService : Service() {
                             recordMissedAlarmForReplay(missedAlarm.id)
                         }
                     }
+                }
+                // BlackCube4: a must alarm that rang out while you slept on
+                // starts its wake check too, so it rings again (bed watch with
+                // Home Assistant, else the "I'm awake" prompt). Tests included,
+                // so "Test now" shows it.
+                val timedOutAlarm = missedAlarm
+                if (timedOutAlarm != null &&
+                    AlarmPostDismissController.shouldScheduleWakeConfirmation(timedOutAlarm) &&
+                    HomeAssistantStore.priority(this@AlarmService, alarmId) == WakePriority.MUST
+                ) {
+                    scheduleWakeConfirmation(
+                        alarm = timedOutAlarm,
+                        fireId = currentFireId,
+                        scheduledAt = currentScheduledAt,
+                        testRun = testRun
+                    )
                 }
                 clearAlarmRuntimeState(alarmId, testRun)
                 currentSnoozeCount = 0

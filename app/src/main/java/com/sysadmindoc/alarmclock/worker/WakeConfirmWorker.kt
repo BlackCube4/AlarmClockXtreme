@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.worker
 
 import android.app.NotificationChannel
@@ -8,6 +9,10 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.sysadmindoc.alarmclock.R
 import com.sysadmindoc.alarmclock.data.local.entity.AlarmIncidentEvent
@@ -16,6 +21,13 @@ import com.sysadmindoc.alarmclock.data.repository.AlarmIncidentRepository
 import com.sysadmindoc.alarmclock.service.AlarmFullScreenFallback
 import com.sysadmindoc.alarmclock.data.repository.AlarmRepository
 import com.sysadmindoc.alarmclock.domain.AlarmScheduler
+import com.sysadmindoc.alarmclock.integration.homeassistant.BedReturnOutcome
+import com.sysadmindoc.alarmclock.integration.homeassistant.BedReturnTracker
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantClient
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantSettings
+import com.sysadmindoc.alarmclock.integration.homeassistant.HomeAssistantStore
+import com.sysadmindoc.alarmclock.integration.homeassistant.WakePriority
+import com.sysadmindoc.alarmclock.integration.homeassistant.toBedObservation
 import com.sysadmindoc.alarmclock.service.AlarmService
 import com.sysadmindoc.alarmclock.service.AlarmTestRun
 import com.sysadmindoc.alarmclock.ui.alarmfiring.WakeConfirmActivity
@@ -48,6 +60,7 @@ class WakeConfirmWorker @AssistedInject constructor(
         const val KEY_SCHEDULED_AT = "scheduled_at"
         const val KEY_REFIRE_COUNT = "refire_count"
         const val KEY_TEST_RUN = "test_run"
+        const val KEY_BED_WATCH_UNTIL = "bc4_bed_watch_until"
         const val CHANNEL_WAKE_CONFIRM = "wake_confirm_channel"
         // Far above the other per-id notification ranges (TimerFinished is
         // 7000 + timerId, also unbounded) so a long-lived install with alarm
@@ -111,6 +124,45 @@ class WakeConfirmWorker @AssistedInject constructor(
                 reasonCode = "WAKE_CONFIRM_ALARM_DISABLED"
             )
             return Result.success()
+        }
+
+        // BlackCube4: a must alarm with Home Assistant watches the bed instead
+        // of asking "I'm awake", and rings again once you are back in it.
+        // Without a usable answer it falls through to the prompt below.
+        if (HomeAssistantStore.priority(context, alarmId) == WakePriority.MUST) {
+            val ha = HomeAssistantStore.current(context)
+            if (ha.isConfigured) {
+                when (watchBed(ha, alarmId)) {
+                    BedReturnOutcome.BACK_IN_BED -> {
+                        if (refireCount >= BedReturnTracker.MAX_REFIRES) {
+                            recordIncident(
+                                alarmId = alarmId,
+                                fireId = fireId,
+                                scheduledAt = scheduledAt,
+                                status = AlarmIncidentEvent.STATUS_SKIPPED,
+                                reasonCode = "BED_WATCH_REFIRE_CAP_REACHED"
+                            )
+                            return Result.success()
+                        }
+                        recordIncident(
+                            alarmId = alarmId,
+                            fireId = fireId,
+                            scheduledAt = scheduledAt,
+                            status = AlarmIncidentEvent.STATUS_FAILED,
+                            reasonCode = "BED_WATCH_BACK_IN_BED"
+                        )
+                        return refire(alarmId, scheduledAt, fireId, refireCount)
+                    }
+                    BedReturnOutcome.WATCHING -> return Result.success()
+                    BedReturnOutcome.FALLBACK -> recordIncident(
+                        alarmId = alarmId,
+                        fireId = fireId,
+                        scheduledAt = scheduledAt,
+                        status = AlarmIncidentEvent.STATUS_SKIPPED,
+                        reasonCode = "BED_WATCH_FALLBACK_TO_PROMPT"
+                    )
+                }
+            }
         }
 
         val prefs = context.getSharedPreferences("wake_confirm", Context.MODE_PRIVATE)
@@ -200,6 +252,10 @@ class WakeConfirmWorker @AssistedInject constructor(
             return Result.success()
         }
 
+        return refire(alarmId, scheduledAt, fireId, refireCount)
+    }
+
+    private suspend fun refire(alarmId: Long, scheduledAt: Long, fireId: String, refireCount: Int): Result {
         if (testRun && AlarmService.activeAlarm.get()?.isTestRun == false) {
             // A real alarm is ringing now; a test never rings over it.
             return Result.success()
@@ -251,6 +307,48 @@ class WakeConfirmWorker @AssistedInject constructor(
             )
         }
         return Result.success()
+    }
+
+    /**
+     * Polls the bed until you are back in it, the answer stays unusable, or
+     * the watch window ends. A run stops before WorkManager's time limit and
+     * queues the next one, which picks up the same window.
+     */
+    private suspend fun watchBed(settings: HomeAssistantSettings, alarmId: Long): BedReturnOutcome {
+        val start = System.currentTimeMillis()
+        val until = inputData.getLong(KEY_BED_WATCH_UNTIL, 0L)
+            .takeIf { it > 0L }
+            ?: (start + BedReturnTracker.WATCH_WINDOW_MILLIS)
+        val runEnd = minOf(until, start + BedReturnTracker.MAX_RUN_MILLIS)
+        val tracker = BedReturnTracker()
+        val client = HomeAssistantClient()
+        while (System.currentTimeMillis() < runEnd) {
+            if (isStopped) return BedReturnOutcome.WATCHING
+            val outcome = tracker.observe(
+                client.readState(settings).toBedObservation(),
+                System.currentTimeMillis()
+            )
+            if (outcome != BedReturnOutcome.WATCHING) return outcome
+            delay(BedReturnTracker.POLL_INTERVAL_MILLIS)
+        }
+        if (runEnd < until && !isStopped) continueBedWatch(alarmId, until)
+        return BedReturnOutcome.WATCHING
+    }
+
+    private fun continueBedWatch(alarmId: Long, until: Long) {
+        val name = if (testRun) AlarmTestRun.wakeConfirmWorkName(alarmId) else "wake_confirm_$alarmId"
+        val request = OneTimeWorkRequestBuilder<WakeConfirmWorker>()
+            .setInputData(
+                Data.Builder()
+                    .putAll(inputData)
+                    .putLong(KEY_BED_WATCH_UNTIL, until)
+                    .build()
+            )
+            .addTag(if (testRun) AlarmTestRun.WAKE_CONFIRM_TAG else name)
+            .build()
+        // Runs after this one finishes; a new dismiss replaces the whole chain.
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(name, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
     private fun ensureChannel() {
