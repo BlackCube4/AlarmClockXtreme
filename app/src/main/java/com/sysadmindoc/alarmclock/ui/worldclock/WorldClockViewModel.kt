@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.worldclock
 
 import android.app.Application
@@ -50,7 +51,7 @@ class WorldClockViewModel @Inject constructor(
     private var cachedIs24Hour: Boolean? = null
     private var localTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm:ss a")
     private var zoneTimeFormatter: DateTimeFormatter = AlarmTimeFormatter.formatter(is24Hour = false)
-    private val zoneDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d")
+    private val zoneDateFormatter: DateTimeFormatter = com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEMMMd")
 
     private fun refreshFormatters() {
         if (cachedIs24Hour == is24Hour) return

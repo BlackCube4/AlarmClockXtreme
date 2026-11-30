@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.dashboard
 
 import com.sysadmindoc.alarmclock.R
@@ -176,7 +177,7 @@ class DashboardViewModel @Inject constructor(
     init {
         val today = LocalDate.now()
         _uiState.update { it.copy(
-            todayDate = today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d"))
+            todayDate = today.format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEEMMMMd"))
         ) }
         viewModelScope.launch {
             combine(
@@ -578,7 +579,7 @@ class DashboardViewModel @Inject constructor(
             firstNowAssigned = true
             HourlyForecast(
                 timeLabel = if (labelIsNow) appContext.getString(R.string.dashboard_now)
-                    else parsed.format(DateTimeFormatter.ofPattern("h a")),
+                    else parsed.format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("j")),
                 temperature = temp,
                 icon = WeatherCodes.icon(code),
                 precipChance = if (pop >= 20) "${pop}%" else "",

@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.stats
@@ -1309,7 +1310,7 @@ private fun ActigraphySessionRow(session: ActigraphySession, is24Hour: Boolean) 
         Instant.ofEpochMilli(session.endedAt)
             .atZone(ZoneId.systemDefault())
             .format(
-                DateTimeFormatter.ofPattern("MMM d, " + AlarmTimeFormatter.pattern(is24Hour))
+                DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "MMMd") + ", " + AlarmTimeFormatter.pattern(is24Hour))
             )
     }
     Row(
@@ -1453,7 +1454,7 @@ private fun DayOfWeekChart(counts: Map<DayOfWeek, Int>, modifier: Modifier = Mod
 @Composable
 private fun EventRow(event: AlarmEvent, is24Hour: Boolean) {
     val timeStr = remember(event.firedAt, is24Hour) {
-        val pattern = "MMM d, " + AlarmTimeFormatter.pattern(is24Hour)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "MMMd") + ", " + AlarmTimeFormatter.pattern(is24Hour)
         Instant.ofEpochMilli(event.firedAt)
             .atZone(ZoneId.systemDefault())
             .format(DateTimeFormatter.ofPattern(pattern))

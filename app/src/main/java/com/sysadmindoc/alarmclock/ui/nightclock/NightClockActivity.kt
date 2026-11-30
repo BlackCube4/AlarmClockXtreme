@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.nightclock
 
 import android.os.Bundle
@@ -258,7 +259,7 @@ fun NightClockScreen(onExit: () -> Unit) {
                     color = NightClockPanel
                 ) {
                     Text(
-                        text = currentDate.format(DateTimeFormatter.ofPattern("EEEE, MMM d")),
+                        text = currentDate.format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEEMMMd")),
                         color = TextMuted.copy(alpha = 0.74f),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)

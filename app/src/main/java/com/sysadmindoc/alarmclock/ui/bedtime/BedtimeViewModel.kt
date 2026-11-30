@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.bedtime
 
 import com.sysadmindoc.alarmclock.R
@@ -915,7 +916,7 @@ class BedtimeViewModel @Inject constructor(
         return when (tagDate) {
             today -> context.getString(R.string.settings_tonight)
             today.minusDays(1) -> context.getString(R.string.bedtime_last_night)
-            else -> tagDate.format(DateTimeFormatter.ofPattern("MMM d"))
+            else -> tagDate.format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("MMMd"))
         }
     }
 

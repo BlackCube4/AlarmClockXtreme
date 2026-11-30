@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sysadmindoc.alarmclock.ui.alarmlist
@@ -1097,7 +1098,7 @@ private fun AlarmHeader(
         ?.let { millis ->
             Instant.ofEpochMilli(millis)
                 .atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+                .format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEMMMd"))
         }
     AlarmClockHeroHeader(
         title = stringResource(R.string.alarm_list_title),
@@ -1780,7 +1781,7 @@ private fun nextOccurrenceLabel(
         // claim the alarm needed re-enabling by hand. It does not.
         val until = Instant.ofEpochMilli(pausedUntilMillis)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+            .format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEMMMd"))
         return stringResource(R.string.alarm_list_all_alarms_paused_until, until)
     }
     if (!alarm.isEnabled || alarm.nextTriggerTime <= 0) {
@@ -1792,7 +1793,7 @@ private fun nextOccurrenceLabel(
     val day = when (next.toLocalDate()) {
         today -> stringResource(R.string.alarm_list_day_today)
         today.plusDays(1) -> stringResource(R.string.alarm_list_day_tomorrow)
-        else -> next.format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+        else -> next.format(com.sysadmindoc.alarmclock.util.LocalizedDates.formatter("EEEMMMd"))
     }
     // The card already shows the alarm time in large type, so the time is
     // repeated only when the next ring lands somewhere else (snooze, shifts).
