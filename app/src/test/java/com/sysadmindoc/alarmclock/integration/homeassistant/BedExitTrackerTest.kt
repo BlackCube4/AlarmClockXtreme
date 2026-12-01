@@ -99,4 +99,13 @@ class BedExitTrackerTest {
         assertNull(WakePriority.fromWireName(""))
         assertNull(WakePriority.fromWireName(null))
     }
+
+    @Test
+    fun `counts down to the fallback while the sensor is unusable`() {
+        val t = tracker()
+        assertEquals(null, t.observe(BedObservation.OCCUPIED, 0L).fallbackInSeconds)
+        assertEquals(45, t.observe(BedObservation.UNREACHABLE, 1_000L).fallbackInSeconds)
+        assertEquals(15, t.observe(BedObservation.UNREACHABLE, 31_000L).fallbackInSeconds)
+        assertEquals(null, t.observe(BedObservation.EMPTY, 32_000L).fallbackInSeconds)
+    }
 }

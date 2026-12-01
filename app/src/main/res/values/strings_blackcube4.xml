@@ -13,6 +13,7 @@
     <string name="bc4_bed_exit_out_of_bed">Out of bed: %1$d of %2$d s</string>
     <string name="bc4_bed_exit_sensor_unknown">The bed sensor is offline. Trying again…</string>
     <string name="bc4_bed_exit_unreachable">Home Assistant is not reachable. Trying again…</string>
+    <string name="bc4_bed_exit_fallback_in">Math problem instead in %1$d s</string>
     <string name="bc4_bed_exit_fallback_not_configured">Home Assistant is not set up in Settings, so this step became a math problem.</string>
     <string name="bc4_bed_exit_fallback_unreachable">The bed sensor could not be read, so this step became a math problem.</string>
     <string name="bc4_bed_exit_fallback_misconfigured">Home Assistant rejected the token or does not know the bed sensor, so this step became a math problem.</string>

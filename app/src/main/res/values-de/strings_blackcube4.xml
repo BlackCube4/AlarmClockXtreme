@@ -13,6 +13,7 @@
     <string name="bc4_bed_exit_out_of_bed">Aus dem Bett: %1$d von %2$d s</string>
     <string name="bc4_bed_exit_sensor_unknown">Der Bettsensor ist offline. Neuer Versuch…</string>
     <string name="bc4_bed_exit_unreachable">Home Assistant ist nicht erreichbar. Neuer Versuch…</string>
+    <string name="bc4_bed_exit_fallback_in">Rechenaufgabe statt Bettsensor in %1$d s</string>
     <string name="bc4_bed_exit_fallback_not_configured">Home Assistant ist in den Einstellungen nicht eingerichtet, daher wurde dieser Schritt zur Rechenaufgabe.</string>
     <string name="bc4_bed_exit_fallback_unreachable">Der Bettsensor ließ sich nicht lesen, daher wurde dieser Schritt zur Rechenaufgabe.</string>
     <string name="bc4_bed_exit_fallback_misconfigured">Home Assistant hat den Token abgelehnt oder kennt den Bettsensor nicht, daher wurde dieser Schritt zur Rechenaufgabe.</string>

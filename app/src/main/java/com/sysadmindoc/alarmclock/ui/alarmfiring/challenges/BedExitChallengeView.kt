@@ -158,7 +158,16 @@ fun BedExitChallengeView(
             color = accent,
             textAlign = TextAlign.Center
         )
-        if (current != null && current.requiredSeconds > 0) {
+        // Shows that the alarm will not keep asking for the sensor: a math problem is coming.
+        current?.fallbackInSeconds?.let { seconds ->
+            Text(
+                text = stringResource(R.string.bc4_bed_exit_fallback_in, seconds),
+                style = MaterialTheme.typography.bodyMedium,
+                color = SnoozeYellow,
+                textAlign = TextAlign.Center
+            )
+        }
+        if (current != null && current.requiredSeconds > 0 && current.fallbackInSeconds == null) {
             LinearProgressIndicator(
                 progress = {
                     (current.emptySeconds.toFloat() / current.requiredSeconds).coerceIn(0f, 1f)

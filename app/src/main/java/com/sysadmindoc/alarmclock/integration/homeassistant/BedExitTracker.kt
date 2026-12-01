@@ -19,7 +19,9 @@ data class BedExitProgress(
     val outcome: BedExitOutcome,
     val emptySeconds: Int,
     val requiredSeconds: Int,
-    val last: BedObservation
+    val last: BedObservation,
+    /** Seconds until the step turns into a math problem; null while the sensor answers. */
+    val fallbackInSeconds: Int? = null
 )
 
 /**
@@ -65,7 +67,10 @@ class BedExitTracker(
             outcome = outcome,
             emptySeconds = (emptyMillis / 1000L).toInt(),
             requiredSeconds = (requiredEmptyMillis / 1000L).toInt(),
-            last = observation
+            last = observation,
+            fallbackInSeconds = unusableSince?.let { since ->
+                ((fallbackAfterMillis - (nowMillis - since) + 999L) / 1000L).coerceAtLeast(0L).toInt()
+            }
         )
     }
 
