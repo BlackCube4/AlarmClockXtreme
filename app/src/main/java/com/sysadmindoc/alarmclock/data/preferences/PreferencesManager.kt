@@ -85,6 +85,8 @@ data class AppSettings(
     val bedtimeStayUpLateUntilMillis: Long = 0,
     // F2: Flip-to-snooze (global toggle)
     val flipToSnoozeEnabled: Boolean = false,
+    // BlackCube4: volume down stops a ringing timer.
+    val timerVolumeDownDismiss: Boolean = false,
     // F11: Webhook integrations
     val webhookEnabled: Boolean = false,
     val webhookUrl: String = "",
@@ -348,6 +350,7 @@ class PreferencesManager @Inject constructor(
         val BEDTIME_DND_ENABLED = booleanPreferencesKey("bedtime_dnd_enabled")
         val ON_CALL_MODE_ENABLED = booleanPreferencesKey("on_call_mode_enabled")
         val FLIP_TO_SNOOZE = booleanPreferencesKey("flip_to_snooze")
+        val BC4_TIMER_VOLUME_DOWN_DISMISS = booleanPreferencesKey("bc4_timer_volume_down_dismiss")
         val WEBHOOK_ENABLED = booleanPreferencesKey("webhook_enabled")
         val WEBHOOK_URL = stringPreferencesKey("webhook_url")
         val WEBHOOK_INCLUDE_LABEL = booleanPreferencesKey("webhook_include_label")
@@ -499,6 +502,7 @@ class PreferencesManager @Inject constructor(
         onCallModeEnabled = this[Keys.ON_CALL_MODE_ENABLED] ?: false,
         bedtimeStayUpLateUntilMillis = this[Keys.BEDTIME_STAY_UP_LATE_UNTIL] ?: 0L,
         flipToSnoozeEnabled = this[Keys.FLIP_TO_SNOOZE] ?: false,
+        timerVolumeDownDismiss = this[Keys.BC4_TIMER_VOLUME_DOWN_DISMISS] ?: false,
         webhookEnabled = this[Keys.WEBHOOK_ENABLED] ?: false,
         webhookUrl = this[Keys.WEBHOOK_URL] ?: "",
         webhookIncludeLabel = this[Keys.WEBHOOK_INCLUDE_LABEL] ?: true,
@@ -595,6 +599,7 @@ class PreferencesManager @Inject constructor(
         this[Keys.ON_CALL_MODE_ENABLED] = s.onCallModeEnabled
         this[Keys.BEDTIME_STAY_UP_LATE_UNTIL] = s.bedtimeStayUpLateUntilMillis
         this[Keys.FLIP_TO_SNOOZE] = s.flipToSnoozeEnabled
+        this[Keys.BC4_TIMER_VOLUME_DOWN_DISMISS] = s.timerVolumeDownDismiss
         this[Keys.WEBHOOK_ENABLED] = s.webhookEnabled
         this[Keys.WEBHOOK_URL] = s.webhookUrl
         this[Keys.WEBHOOK_INCLUDE_LABEL] = s.webhookIncludeLabel

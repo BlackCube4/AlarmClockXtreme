@@ -1,3 +1,4 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.data.backup
 
 import com.sysadmindoc.alarmclock.data.preferences.AppSettings
@@ -23,6 +24,8 @@ class BackupManagerSettingsDriftTest {
      * default on restore is the correct behavior", not "we forgot".
      */
     private val intentionallyNotBackedUp = setOf(
+        // BlackCube4: fork setting; adding it would change upstream's backup version.
+        "timerVolumeDownDismiss",
         "ytEngineBundledVersion",
         "ytEngineActiveVersion",
         "ytEngineLastUpdateMs",

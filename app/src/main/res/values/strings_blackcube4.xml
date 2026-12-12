@@ -63,6 +63,10 @@
     <string name="bc4_ha_unreachable_url">The URL is not valid.</string>
     <string name="bc4_ha_test_incomplete">Fill in URL, token and entity first.</string>
 
+    <!-- Timers -->
+    <string name="bc4_timer_volume_down">Stop timers with volume down</string>
+    <string name="bc4_timer_volume_down_description">While a timer rings, volume down stops it, also with the screen off. The alarm volume stays as it was.</string>
+
     <!-- Next-alarm notification -->
     <string name="bc4_next_alarm_notification_off">Off</string>
 

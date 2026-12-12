@@ -512,6 +512,12 @@ fun SettingsScreen(
                     supportingText = stringResource(R.string.settings_flip_snooze_description),
                     onToggle = viewModel::toggleFlipToSnooze
                 )
+                SettingsToggle(
+                    label = stringResource(R.string.bc4_timer_volume_down),
+                    checked = state.settings.timerVolumeDownDismiss,
+                    supportingText = stringResource(R.string.bc4_timer_volume_down_description),
+                    onToggle = viewModel::toggleTimerVolumeDownDismiss
+                )
 
                 SettingsActionRow(
                     label = stringResource(R.string.settings_default_snooze),

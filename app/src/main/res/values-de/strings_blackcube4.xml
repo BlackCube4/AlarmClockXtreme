@@ -63,6 +63,10 @@
     <string name="bc4_ha_unreachable_url">Die URL ist ungültig.</string>
     <string name="bc4_ha_test_incomplete">Fülle zuerst URL, Token und Entität aus.</string>
 
+    <!-- Timers -->
+    <string name="bc4_timer_volume_down">Timer mit Leiser-Taste beenden</string>
+    <string name="bc4_timer_volume_down_description">Während ein Timer klingelt, beendet ihn die Leiser-Taste, auch bei ausgeschaltetem Bildschirm. Die Weckerlautstärke bleibt dabei unverändert.</string>
+
     <!-- Next-alarm notification -->
     <string name="bc4_next_alarm_notification_off">Aus</string>
 

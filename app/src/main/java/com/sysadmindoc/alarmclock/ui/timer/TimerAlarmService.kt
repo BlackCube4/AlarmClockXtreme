@@ -1,9 +1,13 @@
+// Modified by BlackCube4, 2026
 package com.sysadmindoc.alarmclock.ui.timer
 
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
@@ -74,6 +78,7 @@ class TimerAlarmService : Service() {
     private val alerts = TimerAlertBatch()
     private val handler = Handler(Looper.getMainLooper())
     private val autoStop = Runnable { autoSilenceAndStop() }
+    private var volumeDownReceiver: BroadcastReceiver? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -90,6 +95,7 @@ class TimerAlarmService : Service() {
                 alerts.add(id, label)
                 startForegroundAlert()
                 ensureSoundPlaying()
+                startVolumeDownWatch()
                 scheduleAutoStop()
             }
             ACTION_DISMISS -> {
@@ -290,7 +296,55 @@ class TimerAlarmService : Service() {
         stopEverything()
     }
 
+    /**
+     * BlackCube4: volume down stops ringing timers when the setting is on. There is no
+     * ringing screen for timers, so the key is caught as a drop of the alarm stream:
+     * while the timer plays, the volume keys move that stream, with the screen on or off.
+     * The volume goes back to where it was before the timers stop.
+     */
+    private fun startVolumeDownWatch() {
+        if (volumeDownReceiver != null) return
+        val enabled = runCatching {
+            dagger.hilt.android.EntryPointAccessors.fromApplication(
+                applicationContext,
+                com.sysadmindoc.alarmclock.AlarmClockApp.AppEntryPoint::class.java
+            ).preferencesManager().let { prefs ->
+                // On a cold start the cache still holds defaults; a short DataStore read is fine here.
+                kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeoutOrNull(1_000L) { prefs.getCurrentSettings() }
+                } ?: prefs.getCachedSettings()
+            }.timerVolumeDownDismiss
+        }.getOrDefault(false)
+        if (!enabled) return
+        val audio = getSystemService(AudioManager::class.java) ?: return
+        val ringVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                val stream = intent?.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1) ?: return
+                if (stream != AudioManager.STREAM_ALARM) return
+                val now = intent.getIntExtra(EXTRA_VOLUME_STREAM_VALUE, -1)
+                val before = intent.getIntExtra(EXTRA_PREV_VOLUME_STREAM_VALUE, -1)
+                if (now < 0 || before < 0 || now >= before) return
+                runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, ringVolume, 0) }
+                handler.post { dismissAllAndStop() }
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            receiver,
+            IntentFilter(VOLUME_CHANGED_ACTION),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        volumeDownReceiver = receiver
+    }
+
+    private fun stopVolumeDownWatch() {
+        volumeDownReceiver?.let { runCatching { unregisterReceiver(it) } }
+        volumeDownReceiver = null
+    }
+
     private fun stopEverything() {
+        stopVolumeDownWatch()
         handler.removeCallbacks(autoStop)
         runCatching {
             mediaPlayer?.let { if (it.isPlaying) it.stop(); it.release() }
@@ -303,6 +357,7 @@ class TimerAlarmService : Service() {
     }
 
     override fun onDestroy() {
+        stopVolumeDownWatch()
         handler.removeCallbacks(autoStop)
         runCatching { mediaPlayer?.release() }
         mediaPlayer = null
@@ -312,6 +367,12 @@ class TimerAlarmService : Service() {
 
     companion object {
         private const val TAG = "TimerAlarmService"
+
+        // Hidden system broadcast and extras, sent by AudioService on every stream volume change.
+        private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
+        private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"
+        private const val EXTRA_VOLUME_STREAM_VALUE = "android.media.EXTRA_VOLUME_STREAM_VALUE"
+        private const val EXTRA_PREV_VOLUME_STREAM_VALUE = "android.media.EXTRA_PREV_VOLUME_STREAM_VALUE"
 
         // Below the open-ended 7000+timerId per-timer band: heavy timer users
         // reach id 500+, where the old 7_500 collided with notificationId(500)

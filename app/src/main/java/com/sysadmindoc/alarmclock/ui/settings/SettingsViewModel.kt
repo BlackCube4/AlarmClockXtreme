@@ -401,6 +401,7 @@ class SettingsViewModel @Inject constructor(
         it.copy(temperatureUnit = if (it.temperatureUnit == "fahrenheit") "celsius" else "fahrenheit")
     }
     // F2
+    fun toggleTimerVolumeDownDismiss(enabled: Boolean) = updateSettings { it.copy(timerVolumeDownDismiss = enabled) }
     fun toggleFlipToSnooze(enabled: Boolean) = updateSettings { it.copy(flipToSnoozeEnabled = enabled) }
     // F11: Webhooks
     fun toggleWebhook(enabled: Boolean) = updateSettings { it.copy(webhookEnabled = enabled) }
